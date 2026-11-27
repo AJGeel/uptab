@@ -23,5 +23,5 @@
       "@/pages/*": ["./src/pages/*"]
     }
   },
-  "include": ["src", "utils", "vite.config.ts", "buildTarget.ts"]
+  "include": ["src", "utils", "dev/preview", "vite.config.ts", "buildTarget.ts"]
 }
