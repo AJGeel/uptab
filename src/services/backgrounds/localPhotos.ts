@@ -118,6 +118,11 @@ const toBackgroundImage = (photo: LocalPhoto): BackgroundImage => {
     author: null,
     link: null,
     color: photo.color,
+    /*
+     * Local photos aren't sampled, so they get dark text, as before.
+     * @TODO release/2.6.0: allow users to override this setting per photo
+     */
+    tone: "light",
     sources: [{ width: photo.width, url: url.image }],
     thumbnail: { width: THUMBNAIL_SIZE, url: url.thumbnail },
   };

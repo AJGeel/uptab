@@ -43,8 +43,7 @@ const Homescreen = () => {
   );
   // An easter egg takes over the photo, and its credit.
   const bg = egg ? eggs[egg].background : activeBg;
-  // Only easter eggs say how their photo looks for now: the catalogue's photos are all light.
-  const isDarkPhoto = egg ? eggs[egg].background.tone === "dark" : false;
+  const isDarkPhoto = (egg ? eggs[egg].background : bg)?.tone === "dark";
   /*
    * The text changes in one step, when the new photo is about half faded in.
    * Fading it would pass through a blue-grey: the dark text is a navy.

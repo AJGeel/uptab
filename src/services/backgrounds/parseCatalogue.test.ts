@@ -32,6 +32,7 @@ describe("parseCatalogue", () => {
           author: "Denise Jans",
           link: null,
           color: "#6b7f94",
+          tone: "light",
           sources: [
             { width: 1920, url: "https://example.com/koppelpoort-1920.webp" },
           ],
@@ -39,6 +40,20 @@ describe("parseCatalogue", () => {
         },
       ],
     });
+  });
+
+  it("reads a dark tone, and treats anything else as light", () => {
+    const tones = (images: unknown[]) =>
+      parseCatalogue(catalogue({ images }))?.images.map(({ tone }) => tone);
+
+    expect(
+      tones([
+        image({ id: "a", tone: "dark" }),
+        image({ id: "b", tone: "light" }),
+        image({ id: "c" }),
+        image({ id: "d", tone: "sepia" }),
+      ]),
+    ).toEqual(["dark", "light", "light", "light"]);
   });
 
   it("reads thumbnails and cover images", () => {

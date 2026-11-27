@@ -22,6 +22,7 @@ const FALLBACK_IMAGE: BackgroundImage = {
   author: "Vishwas Katti",
   link: "https://unsplash.com/photos/body-of-water-beside-green-trees-and-wind-mills-x2XDMf-rirc",
   color: "#d8e8f8",
+  tone: "light",
   sources: [{ width: 1920, url: "/images/fallback-background.webp" }],
   thumbnail: null,
 };
@@ -100,6 +101,7 @@ export const useRandomBackground = () => {
       src: getImageSrc(activeBg),
       author: activeBg.author,
       link: activeBg.link,
+      tone: activeBg.tone,
     },
     onError,
     browse,

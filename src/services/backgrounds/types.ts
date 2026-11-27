@@ -17,6 +17,8 @@ export type BackgroundImage = {
   author: string | null;
   link: string | null;
   color: string;
+  /** Light photos take dark text, dark ones white text. */
+  tone: "light" | "dark";
   /** Smallest first. */
   sources: { width: number; url: string }[];
   /** A small rendition for the picker, if the catalogue has one. */

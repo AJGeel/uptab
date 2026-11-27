@@ -14,6 +14,7 @@ const image = (id: string, theme = "holland"): BackgroundImage => ({
   author: null,
   link: null,
   color: "#000000",
+  tone: "light",
   sources: [{ width: 1920, url: `https://example.com/${id}.webp` }],
   thumbnail: null,
 });

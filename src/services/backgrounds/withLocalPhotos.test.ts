@@ -11,6 +11,7 @@ const image = (id: string, theme: string): BackgroundImage => ({
   author: null,
   link: null,
   color: "#000000",
+  tone: "light",
   sources: [{ width: 1920, url: `blob:${id}` }],
   thumbnail: null,
 });
