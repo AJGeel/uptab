@@ -48,21 +48,21 @@ export const getEggRanges = (year: number): EggRange[] => {
       egg: "Oud & Nieuw",
       from: new Date(year, 0, 1),
       to: new Date(year, 0, 1),
-      chance: 0.25,
+      chance: 0.05,
     },
     // Koningsnacht, the evening before, and then the day itself.
     {
       egg: "Koningsdag",
       from: subDays(koningsdag, 1),
       to: subDays(koningsdag, 1),
-      chance: 0.2,
+      chance: 0.05,
     },
-    { egg: "Koningsdag", from: koningsdag, to: koningsdag, chance: 0.6 },
+    { egg: "Koningsdag", from: koningsdag, to: koningsdag, chance: 0.2 },
     {
       egg: "Bevrijdingsdag",
       from: new Date(year, 4, 5),
       to: new Date(year, 4, 5),
-      chance: 0.4,
+      chance: 0.05,
     },
     /*
      * TODO(sint-maarten): parked until it has a photo.
@@ -83,43 +83,43 @@ export const getEggRanges = (year: number): EggRange[] => {
       egg: "Sinterklaas",
       from: new Date(year, 10, 15),
       to: new Date(year, 11, 1),
-      chance: 0.05,
+      chance: 0.025,
     },
     {
       egg: "Sinterklaas",
       from: new Date(year, 11, 2),
       to: new Date(year, 11, 4),
-      chance: 0.25,
+      chance: 0.1,
     },
     {
       egg: "Sinterklaas",
       from: new Date(year, 11, 5),
       to: new Date(year, 11, 5),
-      chance: 1,
+      chance: 0.3,
     },
     {
       egg: "Christmas",
       from: new Date(year, 11, 15),
       to: new Date(year, 11, 23),
-      chance: 0.1,
+      chance: 0.02,
     },
     {
       egg: "Christmas",
       from: new Date(year, 11, 24),
       to: new Date(year, 11, 26),
-      chance: 0.5,
+      chance: 0.3,
     },
     {
       egg: "Oud & Nieuw",
       from: new Date(year, 11, 30),
       to: new Date(year, 11, 30),
-      chance: 0.1,
+      chance: 0.05,
     },
     {
       egg: "Oud & Nieuw",
       from: new Date(year, 11, 31),
       to: new Date(year, 11, 31),
-      chance: 0.6,
+      chance: 0.3,
     },
   ];
 };
