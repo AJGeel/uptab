@@ -1,25 +1,28 @@
-import BackgroundsModal from "./BackgroundsModal/BackgroundsModal";
-import CalendarConnectModal from "./CalendarConnectModal/CalendarConnectModal";
-import EasterEggModal from "./EasterEggModal/EasterEggModal";
-import HotkeysModal from "./HotkeysModal/HotkeysModal";
-import LocalPhotosModal from "./LocalPhotosModal/LocalPhotosModal";
-import SettingsModal from "./SettingsModal/SettingsModal";
-import ShortlinksModal from "./ShortlinksModal/ShortlinksModal";
-import WeatherForecastModal from "./WeatherForecastModal/WeatherForecastModal";
-import WhatsNewModal from "./WhatsNewModal/WhatsNewModal";
+import { lazy, Suspense } from "react";
 
-const Modals = () => (
-  <>
-    <ShortlinksModal />
-    <HotkeysModal />
-    <SettingsModal />
-    <WeatherForecastModal />
-    <BackgroundsModal />
-    <LocalPhotosModal />
-    <WhatsNewModal />
-    <CalendarConnectModal />
-    <EasterEggModal />
-  </>
-);
+import { useModalStore } from "@/src/hooks/stores/useModalStore";
+import { useIdle } from "@/src/hooks/useIdle";
+
+const AllModals = lazy(() => import("./AllModals"));
+
+/*
+ * The modals aren't needed to show a new tab, so they load once it has
+ * settled, or straight away when one is opened before that. Their hotkeys
+ * work from then on.
+ */
+const Modals = () => {
+  const isIdle = useIdle();
+  const isModalOpen = useModalStore((state) => state.activeModal !== null);
+
+  if (!isIdle && !isModalOpen) {
+    return null;
+  }
+
+  return (
+    <Suspense fallback={null}>
+      <AllModals />
+    </Suspense>
+  );
+};
 
 export default Modals;

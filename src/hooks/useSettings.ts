@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import { LocationSettings } from "../services/location/types";
 import { defaultSettings } from "../services/settings/defaultSettings";
@@ -8,24 +13,27 @@ import { Settings, SidebarSettings } from "../services/settings/types";
 
 const SETTINGS_QUERY_KEY = ["settings"] as const;
 
+/** Shared with the new tab, which starts reading the settings before it renders. */
+export const settingsQuery = queryOptions({
+  queryFn: async () => {
+    const settings = await getSettings();
+
+    return settings;
+  },
+  queryKey: SETTINGS_QUERY_KEY,
+  // Reads local storage only, so don't pause while the browser is offline.
+  networkMode: "always",
+  /*
+   * Every change goes through this hook, which updates the cache itself.
+   * Without this, each component that shows up reads the settings again.
+   */
+  staleTime: Infinity,
+});
+
 export const useSettings = () => {
   const queryClient = useQueryClient();
 
-  const { isPending, isError, data } = useQuery({
-    queryFn: async () => {
-      const settings = await getSettings();
-
-      return settings;
-    },
-    queryKey: SETTINGS_QUERY_KEY,
-    // Reads local storage only, so don't pause while the browser is offline.
-    networkMode: "always",
-    /*
-     * Every change goes through this hook, which updates the cache itself.
-     * Without this, each component that shows up reads the settings again.
-     */
-    staleTime: Infinity,
-  });
+  const { isPending, isError, data } = useQuery(settingsQuery);
 
   const editMutation = useMutation({
     mutationFn: async (newSettings: Settings) => {

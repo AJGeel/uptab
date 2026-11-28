@@ -1,4 +1,5 @@
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
+import { useIsRestoring } from "@tanstack/react-query";
 import { useEffect } from "react";
 
 import {
@@ -32,6 +33,7 @@ const Homescreen = () => {
     toggleSidebarSetting,
     setSidebarOpen,
   } = useSettings();
+  const isRestoring = useIsRestoring();
   const activeModal = useModalStore((state) => state.activeModal);
   const { activeBg, onError, browse } = useRandomBackground();
   const egg = useEasterEggs();
@@ -124,7 +126,8 @@ const Homescreen = () => {
   useAccent();
   useTheme();
 
-  if (isPending) {
+  // The saved weather comes with the restore: shown before it, it would show loading first.
+  if (isPending || isRestoring) {
     return <></>;
   }
 

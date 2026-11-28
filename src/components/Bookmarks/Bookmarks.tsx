@@ -12,6 +12,7 @@ import {
 import { useBookmarkMutations } from "@/src/hooks/useBookmarkMutations";
 import { useBookmarkNavigation } from "@/src/hooks/useBookmarkNavigation";
 import { useHistoryAccess } from "@/src/hooks/useHistoryAccess";
+import { useIdle } from "@/src/hooks/useIdle";
 import { usePersistedState } from "@/src/hooks/usePersistedState";
 import { useSettings } from "@/src/hooks/useSettings";
 import { Command } from "@/src/services/bookmarks/commands";
@@ -62,6 +63,7 @@ const Bookmarks = ({ displayMode = "NewTab" }: BookmarksProps) => {
   const { hasAccess, requestAccess } = useHistoryAccess();
 
   const { isPending, isError, data } = useBookmarks();
+  const isIdle = useIdle();
 
   // A saved visit sort without access (it was revoked) falls back to newest.
   const sortBy =
@@ -114,10 +116,6 @@ const Bookmarks = ({ displayMode = "NewTab" }: BookmarksProps) => {
     },
   });
 
-  if (isPending) {
-    return;
-  }
-
   if (isError) {
     return <p>Couldn&apos;t load your bookmarks.</p>;
   }
@@ -154,8 +152,10 @@ const Bookmarks = ({ displayMode = "NewTab" }: BookmarksProps) => {
     setSearchQuery("");
   };
 
-  // Until the saved choices are in, the list would show the defaults first.
+  // Until the saved choices are in, the list would show the defaults first. On a new tab, the rows also wait for the page to settle: the card keeps its size.
   const isReady =
+    !isPending &&
+    (isIdle || displayMode === "Popup") &&
     isSortHydrated &&
     isSearchHydrated &&
     hasAccess !== undefined &&

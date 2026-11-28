@@ -1,11 +1,18 @@
-import { QueryClient } from "@tanstack/react-query";
+import { noop, QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { AnimatePresence, motion } from "motion/react";
 
 import Homescreen from "@/src/components/Homescreen/Homescreen";
+import { settingsQuery } from "@/src/hooks/useSettings";
 import { persistOptions } from "@/src/services/persistQueries";
 
 const queryClient = new QueryClient();
+
+/*
+ * Queries wait while the saved cache is restored, and the homescreen waits for
+ * the settings. Read straight away, they're in by the time the restore is done.
+ */
+queryClient.query(settingsQuery).catch(noop);
 
 export default function Newtab() {
   return (

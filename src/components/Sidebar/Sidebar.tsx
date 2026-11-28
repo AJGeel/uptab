@@ -1,6 +1,8 @@
-import { useBookmarks } from "@/src/hooks/queries/useBookmarks";
+import { ComponentType, useEffect, useState } from "react";
+
 import { useShortlinks } from "@/src/hooks/queries/useShortlinks";
 import { Modals, useModalStore } from "@/src/hooks/stores/useModalStore";
+import { useIdle } from "@/src/hooks/useIdle";
 import { useNotificationData } from "@/src/hooks/useNotification";
 import { useSettings } from "@/src/hooks/useSettings";
 import { cn } from "@/src/utils";
@@ -8,10 +10,16 @@ import { cn } from "@/src/utils";
 import { SidebarExpandButton } from "./partials/SidebarExpandButton";
 import Bookmarks from "../Bookmarks/Bookmarks";
 import InfoWidget from "../InfoWidget/InfoWidget";
-import Shortlinks from "../Shortlinks/Shortlinks";
 import Button, { buttonVariants } from "../ui/Button";
 import FeedbackPrompt from "../ui/FeedbackPrompt";
 import Notification from "../UpdateNotification/Notification";
+
+// With its drag and drop, loaded apart from the page.
+let Shortlinks: ComponentType | undefined;
+
+const loadShortlinks = async () => {
+  Shortlinks ??= (await import("../Shortlinks/Shortlinks")).default;
+};
 
 export type Props = {
   isExpanded: boolean;
@@ -29,20 +37,50 @@ const Sidebar = ({ isExpanded, setIsExpanded }: Props) => {
   const { isPending: isShortlinksPending } = useShortlinks(
     !!settings?.sidebar.showShortlinks,
   );
-  const { isPending: isBookmarksPending } = useBookmarks(
-    !!settings?.sidebar.showBookmarks,
-  );
+
+  // Closed, it's off-screen: built once the page has settled, so the photo shows first.
+  const isIdle = useIdle();
+  const isWanted = isExpanded || isIdle;
+
+  /*
+   * Loaded by hand rather than with lazy(): a suspended column would show up to
+   * 300 ms later than its code, as React holds back what it reveals.
+   */
+  const [hasShortlinks, setHasShortlinks] = useState(() => !!Shortlinks);
+  const needsShortlinks = isWanted && !!settings?.sidebar.showShortlinks;
+
+  useEffect(() => {
+    if (!needsShortlinks || hasShortlinks) {
+      return;
+    }
+
+    let isStale = false;
+
+    loadShortlinks().then(() => {
+      if (!isStale) {
+        setHasShortlinks(true);
+      }
+    });
+
+    return () => {
+      isStale = true;
+    };
+  }, [needsShortlinks, hasShortlinks]);
 
   /*
    * Each of these arrives on its own and would push what's below it down. The
-   * column waits for all of them, and then fades in as one. A hidden card
-   * isn't fetched, so it isn't waited for.
+   * column waits for all of them, the shortlinks' code too, and then fades in
+   * as one. A hidden card isn't fetched, so it isn't waited for. The bookmarks
+   * card is the exception: it keeps its size, and its rows fill in later.
    */
   const isReady =
     !!settings &&
+    isWanted &&
     !isNotificationPending &&
-    !(settings.sidebar.showShortlinks && isShortlinksPending) &&
-    !(settings.sidebar.showBookmarks && isBookmarksPending);
+    !(
+      settings.sidebar.showShortlinks &&
+      (isShortlinksPending || !hasShortlinks)
+    );
 
   return (
     <div
@@ -74,7 +112,7 @@ const Sidebar = ({ isExpanded, setIsExpanded }: Props) => {
             {settings.sidebar.showInfoWidget && (
               <InfoWidget isSidebar settingId="sidebar.showInfoWidget" />
             )}
-            {settings.sidebar.showShortlinks && <Shortlinks />}
+            {settings.sidebar.showShortlinks && Shortlinks && <Shortlinks />}
             {settings.sidebar.showBookmarks && <Bookmarks />}
           </>
         )}
