@@ -1,4 +1,5 @@
 import { useSettings } from "@/src/hooks/useSettings";
+import { cn } from "@/src/utils";
 
 import Button, { buttonVariants } from "../../../ui/Button";
 import SegmentedControl from "../../../ui/SegmentedControl";
@@ -10,10 +11,11 @@ type Props = {
   ids: string[];
   /** Where to find these, and the rest of the preferences. */
   onOpenAll: () => void;
+  className?: string;
 };
 
 /** A few preferences, compact, for changing them where they matter. */
-const QuickSettings = ({ ids, onOpenAll }: Props) => {
+const QuickSettings = ({ ids, onOpenAll, className }: Props) => {
   const { data: settings, updateSettings } = useSettings();
 
   if (!settings) {
@@ -25,8 +27,13 @@ const QuickSettings = ({ ids, onOpenAll }: Props) => {
     .filter((entry): entry is SegmentedEntry => entry?.kind === "segmented");
 
   return (
-    <div className="mb-4 rounded-xl border bg-surface/60 p-3">
-      <div className="grid gap-x-8 gap-y-2 sm:grid-cols-2">
+    <div
+      className={cn(
+        "mb-4 rounded-xl border bg-surface/60 px-3 py-2",
+        className,
+      )}
+    >
+      <div className="grid items-center gap-x-8 gap-y-2 sm:grid-cols-2">
         {entries.map((entry) => (
           <div
             key={entry.id}
@@ -46,16 +53,22 @@ const QuickSettings = ({ ids, onOpenAll }: Props) => {
             />
           </div>
         ))}
+        {/* Next to a lone setting, or on a line of its own under an even number. */}
+        <p
+          className={cn(
+            "text-xs text-gray-600",
+            entries.length % 2 === 0 ? "sm:col-span-2" : "sm:text-right",
+          )}
+        >
+          These live{" "}
+          <Button
+            label="in your preferences"
+            variant={buttonVariants.inline}
+            onClick={onOpenAll}
+          />{" "}
+          too.
+        </p>
       </div>
-
-      <p className="mt-3 text-xs text-gray-600">
-        These live in your preferences too.{" "}
-        <Button
-          label="Open all settings"
-          variant={buttonVariants.inline}
-          onClick={onOpenAll}
-        />
-      </p>
     </div>
   );
 };

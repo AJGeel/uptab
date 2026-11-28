@@ -19,6 +19,7 @@ const parseTheme = (raw: unknown): CatalogueTheme | undefined =>
     ? {
         id: raw.id,
         name: raw.name,
+        blurb: isString(raw.blurb) ? raw.blurb : undefined,
         coverImageIds: Array.isArray(raw.coverImageIds)
           ? raw.coverImageIds.filter(isString)
           : [],

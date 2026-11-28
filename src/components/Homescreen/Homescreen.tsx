@@ -11,6 +11,7 @@ import { useDebouncedValue } from "@/src/hooks/useDebouncedValue";
 import { useEasterEggs } from "@/src/hooks/useEasterEggs";
 import useKeyPress, { isEditableElement } from "@/src/hooks/useKeyPress";
 import { useRandomBackground } from "@/src/hooks/useRandomBackground/useRandomBackground";
+import { useRecordKnownThemes } from "@/src/hooks/useRecordKnownThemes";
 import { useSettings } from "@/src/hooks/useSettings";
 import { useTheme } from "@/src/hooks/useTheme";
 import { eggs } from "@/src/services/easterEggs/eggs";
@@ -125,6 +126,7 @@ const Homescreen = () => {
   });
   useAccent();
   useTheme();
+  useRecordKnownThemes();
 
   // The saved weather comes with the restore: shown before it, it would show loading first.
   if (isPending || isRestoring) {

@@ -7,6 +7,8 @@ export type Catalogue = {
 export type CatalogueTheme = {
   id: string;
   name: string;
+  /** A line about the theme, shown under its name in the picker. */
+  blurb?: string;
   /** Photos that represent the theme in the picker, in order. */
   coverImageIds: string[];
 };

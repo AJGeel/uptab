@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
+import { LOCAL_THEME } from "./localPhotos";
 import {
   getEnabledImages,
   getEnabledThemes,
+  getNewThemes,
   orderImages,
   pickDailyImage,
 } from "./pickDailyImage";
@@ -158,5 +160,68 @@ describe("getEnabledThemes", () => {
       "holland",
       "safari",
     ]);
+  });
+
+  describe("with known themes", () => {
+    const known = ["holland"];
+
+    it("leaves a theme added since then off", () => {
+      expect(getEnabledThemes(catalogue, [], known)).toEqual(["holland"]);
+    });
+
+    it("uses a new theme once it's turned on", () => {
+      expect(getEnabledThemes(catalogue, ["holland", "safari"], known)).toEqual(
+        ["holland", "safari"],
+      );
+    });
+
+    it("falls back to the known themes, then to any", () => {
+      expect(getEnabledThemes(catalogue, ["removed"], known)).toEqual([
+        "holland",
+      ]);
+      expect(getEnabledThemes(catalogue, [], ["removed"])).toEqual([
+        "holland",
+        "safari",
+      ]);
+    });
+
+    it("never holds back your own photos", () => {
+      const withLocal: Catalogue = {
+        themes: [
+          { id: LOCAL_THEME, name: "My photos", coverImageIds: [] },
+          ...catalogue.themes,
+        ],
+        images: [image("mine", LOCAL_THEME), ...catalogue.images],
+      };
+
+      expect(getEnabledThemes(withLocal, [], known)).toEqual([
+        LOCAL_THEME,
+        "holland",
+      ]);
+    });
+  });
+});
+
+describe("getNewThemes", () => {
+  const catalogue: Catalogue = {
+    themes: [
+      { id: "holland", name: "Holland", coverImageIds: [] },
+      { id: "safari", name: "Safari", coverImageIds: [] },
+      { id: "empty", name: "Empty", coverImageIds: [] },
+      { id: LOCAL_THEME, name: "My photos", coverImageIds: [] },
+    ],
+    images: [
+      image("windmill"),
+      image("lion", "safari"),
+      image("mine", LOCAL_THEME),
+    ],
+  };
+
+  it("lists themes with photos that aren't known yet", () => {
+    expect(getNewThemes(catalogue, ["holland"])).toEqual(["safari"]);
+  });
+
+  it("has none before any themes are recorded", () => {
+    expect(getNewThemes(catalogue, [])).toEqual([]);
   });
 });

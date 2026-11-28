@@ -44,8 +44,13 @@ export type DateTimeSettings = {
 export type PhotoChange = "daily" | "sixHours" | "hourly" | "everyTab";
 
 export type BackgroundSettings = {
-  /** Enabled theme IDs from the backgrounds catalogue. Empty: all of them. */
+  /** Enabled theme IDs from the backgrounds catalogue. Empty: all known ones. */
   themes: string[];
+  /**
+   * Themes the user has been offered. Themes the catalogue adds later start
+   * off, marked new in the picker. Empty until it's first recorded.
+   */
+  knownThemes: string[];
   /** How long a photo lasts: a day, six hours, an hour, or a new tab. */
   photoChange: PhotoChange;
 };

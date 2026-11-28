@@ -34,7 +34,7 @@ const LocalPhotosModal = () => {
     clearPhotos,
   } = useLocalPhotos();
   const { catalogue } = useBackgroundCatalogue();
-  const { data: settings, setBackgroundThemes } = useSettings();
+  const { data: settings, setBackgroundSettings } = useSettings();
   const activeModal = useModalStore((state) => state.activeModal);
   const closeModal = useModalStore((state) => state.closeModal);
   const [selected, setSelected] = useState<string[]>([]);
@@ -65,7 +65,9 @@ const LocalPhotosModal = () => {
     }
 
     const saved = settings?.backgrounds.themes ?? [];
-    const themes = catalogue ? getEnabledThemes(catalogue, saved) : saved;
+    const themes = catalogue
+      ? getEnabledThemes(catalogue, saved, settings?.backgrounds.knownThemes)
+      : saved;
 
     try {
       const onProgress = (done: number) => {
@@ -86,7 +88,7 @@ const LocalPhotosModal = () => {
         saved.length > 0 &&
         !themes.includes(LOCAL_THEME)
       ) {
-        await setBackgroundThemes([...themes, LOCAL_THEME]);
+        await setBackgroundSettings({ themes: [...themes, LOCAL_THEME] });
       }
     } catch {
       setStatus("There's no room for more photos. Remove some and try again.");

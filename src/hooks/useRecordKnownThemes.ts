@@ -1,0 +1,30 @@
+import { useEffect, useEffectEvent } from "react";
+
+import { getAvailableThemes } from "@/src/services/backgrounds/pickDailyImage";
+
+import { useBackgroundCatalogue } from "./queries/useBackgroundCatalogue";
+import { useSettings } from "./useSettings";
+
+/**
+ * Records the themes there are the first time this runs (a new install, or the
+ * update that added it), so the user keeps everything they have now. Themes
+ * the catalogue adds after that are opt-in.
+ */
+export const useRecordKnownThemes = () => {
+  const { data: settings, setBackgroundSettings } = useSettings();
+  const { catalogue } = useBackgroundCatalogue();
+  const available = catalogue ? getAvailableThemes(catalogue) : [];
+  // Offline on the first run there's nothing to record yet: it waits for a catalogue.
+  const needsRecording =
+    settings?.backgrounds.knownThemes.length === 0 && available.length > 0;
+
+  const record = useEffectEvent(
+    () => void setBackgroundSettings({ knownThemes: available }),
+  );
+
+  useEffect(() => {
+    if (needsRecording) {
+      record();
+    }
+  }, [needsRecording]);
+};

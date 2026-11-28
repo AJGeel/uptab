@@ -7,11 +7,15 @@ import { Modals, useModalStore } from "@/src/hooks/stores/useModalStore";
 import useKeyPress from "@/src/hooks/useKeyPress";
 import { useSettings } from "@/src/hooks/useSettings";
 import { LOCAL_THEME } from "@/src/services/backgrounds/localPhotos";
-import { getEnabledThemes } from "@/src/services/backgrounds/pickDailyImage";
+import {
+  getAvailableThemes,
+  getEnabledThemes,
+  getNewThemes,
+} from "@/src/services/backgrounds/pickDailyImage";
 import { BackgroundImage } from "@/src/services/backgrounds/types";
 import { hotkeys } from "@/src/services/hotkeys/hotkeys";
 
-import BackgroundCard, { Cover } from "./partials/BackgroundCard";
+import BackgroundRow, { Cover } from "./partials/BackgroundRow";
 import Button, { buttonVariants } from "../../ui/Button";
 import Modal from "../../ui/Modal";
 import QuickSettings from "../SettingsModal/partials/QuickSettings";
@@ -36,7 +40,7 @@ const getCovers = (
 };
 
 const BackgroundsModal = () => {
-  const { data: settings, setBackgroundThemes } = useSettings();
+  const { data: settings, setBackgroundSettings } = useSettings();
   const { catalogue, remoteCatalogue, refresh, isRefreshing } =
     useBackgroundCatalogue();
   // What the last check found, shown briefly in place of the button label.
@@ -50,17 +54,6 @@ const BackgroundsModal = () => {
   );
 
   const activeEgg = useEggStore((state) => state.activeEgg);
-
-  useKeyPress(hotkeys.b, () => {
-    // An easter egg has the photo: its own modal says so, instead of the picker.
-    const modal = activeEgg ? Modals.easterEgg : Modals.backgrounds;
-
-    if (activeModal === modal) {
-      closeModal();
-    } else {
-      setActiveModal(modal);
-    }
-  });
 
   const themes =
     catalogue?.themes
@@ -77,11 +70,15 @@ const BackgroundsModal = () => {
       })
       .filter((theme) => theme.count > 0) ?? [];
 
+  const knownThemes = settings?.backgrounds.knownThemes ?? [];
   // What's actually shown, including the fallback when nothing valid is saved.
   const selected =
     catalogue && settings
-      ? getEnabledThemes(catalogue, settings.backgrounds.themes)
+      ? getEnabledThemes(catalogue, settings.backgrounds.themes, knownThemes)
       : [];
+  const newThemes = catalogue ? getNewThemes(catalogue, knownThemes) : [];
+  const localCount =
+    themes.find((theme) => theme.id === LOCAL_THEME)?.count ?? 0;
   const photoCount = themes
     .filter((theme) => selected.includes(theme.id))
     .reduce((sum, theme) => sum + theme.count, 0);
@@ -106,32 +103,46 @@ const BackgroundsModal = () => {
   };
 
   const toggle = (id: string) =>
-    setBackgroundThemes(
-      selected.includes(id)
+    setBackgroundSettings({
+      themes: selected.includes(id)
         ? selected.filter((themeId) => themeId !== id)
         : [...selected, id],
-    );
+    });
+
+  /*
+   * Once the list has been seen, new themes are no longer new. The selection is
+   * saved as it is, so a theme that's now known doesn't switch itself on.
+   */
+  const close = () => {
+    if (activeModal === Modals.backgrounds && newThemes.length > 0) {
+      void setBackgroundSettings({
+        themes: selected,
+        knownThemes: [...knownThemes, ...newThemes],
+      });
+    }
+
+    closeModal();
+  };
+
+  useKeyPress(hotkeys.b, () => {
+    // An easter egg has the photo: its own modal says so, instead of the picker.
+    const modal = activeEgg ? Modals.easterEgg : Modals.backgrounds;
+
+    if (activeModal === modal) {
+      close();
+    } else {
+      setActiveModal(modal);
+    }
+  });
 
   return (
     <Modal
       isVisible={activeModal === Modals.backgrounds}
-      onClose={closeModal}
+      onClose={close}
       title="Backgrounds"
-      subtitle={
-        <>
-          Pick the backgrounds you&apos;d like to see, or browse them with the ←
-          and → arrow keys.{" "}
-          <a
-            href="https://uptab.vercel.app/backgrounds"
-            className="underline duration-150 hover:text-sky-800 hover:no-underline dark:hover:text-sky-300"
-          >
-            See all photos
-          </a>
-        </>
-      }
-      className="max-w-2xl"
+      className="max-w-3xl"
       footer={
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 pt-4">
           <p className="text-sm text-gray-700">
             {catalogue && `Showing ${photoCount} photos · `}
             <Button
@@ -150,10 +161,18 @@ const BackgroundsModal = () => {
               <Button
                 label="All backgrounds"
                 variant={buttonVariants.secondary}
-                onClick={() => setBackgroundThemes([])}
+                onClick={() => {
+                  // Today's themes, all of them: themes added later still start off.
+                  const all = getAvailableThemes(catalogue);
+
+                  void setBackgroundSettings({
+                    themes: all,
+                    knownThemes: [...new Set([...knownThemes, ...all])],
+                  });
+                }}
               />
             )}
-            <Button label="Done" onClick={closeModal} />
+            <Button label="Done" onClick={close} />
           </div>
         </div>
       }
@@ -167,32 +186,38 @@ const BackgroundsModal = () => {
       <QuickSettings
         ids={["photos.photoChange"]}
         onOpenAll={() => openSettingsSection("photos")}
+        className="mt-4"
       />
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {!themes.some((theme) => theme.id === LOCAL_THEME) && (
-          <button
-            type="button"
-            onClick={() => openModal(Modals.localPhotos)}
-            className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-black/20 p-3 text-center text-sm text-gray-700 ring-sky-500 duration-150 hover:border-sky-500 hover:bg-sky-50 hover:text-sky-700 focus-visible:ring-2 focus-visible:outline-hidden"
-          >
-            <PlusIcon className="size-6" />
-            Add your own photos
-          </button>
-        )}
+      {/* Adds and manages: the photos modal does both. */}
+      <button
+        type="button"
+        onClick={() => openModal(Modals.localPhotos)}
+        className="flex w-full items-center gap-3 rounded-xl bg-black/5 px-3 py-2 text-left ring-sky-500 duration-150 hover:bg-sky-500/10 hover:text-sky-700 focus-visible:ring-2 focus-visible:outline-hidden active:scale-99"
+      >
+        <PlusIcon className="size-5 shrink-0" />
+        <span className="flex flex-col">
+          <span className="text-sm font-semibold">Add your own photos</span>
+          <span className="text-xs text-gray-600">
+            {localCount > 0
+              ? `Or manage the ${localCount} you've added.`
+              : "From your computer. They stay in this browser."}
+          </span>
+        </span>
+      </button>
+      <div className="mt-3 divide-y overflow-hidden rounded-xl border">
         {themes.map((theme) => (
-          <BackgroundCard
+          <BackgroundRow
             key={theme.id}
             name={theme.name}
+            blurb={
+              theme.id === LOCAL_THEME ? "Only in this browser" : theme.blurb
+            }
             count={theme.count}
             covers={theme.covers}
             isSelected={selected.includes(theme.id)}
+            isNew={newThemes.includes(theme.id)}
             isLocked={selected.length === 1 && selected[0] === theme.id}
             onClick={() => toggle(theme.id)}
-            onManage={
-              theme.id === LOCAL_THEME
-                ? () => openModal(Modals.localPhotos)
-                : undefined
-            }
           />
         ))}
       </div>

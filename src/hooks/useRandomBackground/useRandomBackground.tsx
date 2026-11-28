@@ -55,7 +55,11 @@ export const useRandomBackground = () => {
     : catalogue;
   const images =
     activeCatalogue && settings
-      ? getEnabledImages(activeCatalogue, settings.backgrounds.themes)
+      ? getEnabledImages(
+          activeCatalogue,
+          settings.backgrounds.themes,
+          settings.backgrounds.knownThemes,
+        )
       : [];
   const isReady = !isPending && isHydrated && !!settings;
   const picked = isReady ? pickDailyImage(images, date, stored) : undefined;

@@ -21,6 +21,7 @@ export const defaultSettings: Settings = {
   },
   backgrounds: {
     themes: [],
+    knownThemes: [],
     photoChange: "daily",
   },
   location: {

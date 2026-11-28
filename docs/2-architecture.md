@@ -125,6 +125,8 @@ In the extension, `services/backgrounds` does the rest:
 
 - `getCatalogue` fetches the catalogue with a 5 second timeout and saves the raw JSON, which it falls back to when offline.
 - `parseCatalogue` accepts only `version: 1` and ignores fields it doesn't know. An image's optional `tone` (`"light"` or `"dark"`) says what text it takes: dark text on light photos, white on dark ones. Anything else, or no tone, counts as `"light"`.
+- A theme's optional `blurb` is shown under its name in the picker.
+- New themes are opt-in. `settings.backgrounds.knownThemes` (synced) records the themes there were on the first run, or the update that added it. A theme the catalogue adds later stays off and is marked "New" in the picker until it's closed once. Local photos are never held back.
 - `pickDailyImage` shuffles the images deterministically by date, so every device picks the same photo, and the pick is synced.
 - `pickRendition` takes the smallest size that covers `screen.width × devicePixelRatio`.
 - Photos you add yourself are stored in IndexedDB as theme `local` and merged in by `withLocalPhotos`. Their tone is measured when it's added, on the part behind the clock and weather, like UpTab Web does for the catalogue (`measureTone`); photos added before that take dark text.

@@ -9,7 +9,11 @@ import { LocationSettings } from "../services/location/types";
 import { defaultSettings } from "../services/settings/defaultSettings";
 import { editSettings } from "../services/settings/editSettings";
 import { getSettings } from "../services/settings/getSettings";
-import { Settings, SidebarSettings } from "../services/settings/types";
+import {
+  BackgroundSettings,
+  Settings,
+  SidebarSettings,
+} from "../services/settings/types";
 
 const SETTINGS_QUERY_KEY = ["settings"] as const;
 
@@ -78,14 +82,16 @@ export const useSettings = () => {
     });
   };
 
-  const setBackgroundThemes = async (themes: string[]) => {
+  const setBackgroundSettings = async (
+    changes: Partial<BackgroundSettings>,
+  ) => {
     if (!data) {
       return;
     }
 
     await editMutation.mutateAsync({
       ...data,
-      backgrounds: { ...data.backgrounds, themes },
+      backgrounds: { ...data.backgrounds, ...changes },
     });
   };
 
@@ -121,7 +127,7 @@ export const useSettings = () => {
     isError,
     data,
     toggleSidebarSetting,
-    setBackgroundThemes,
+    setBackgroundSettings,
     setLocationSettings,
     setShowCalendarPrompt,
     setSidebarOpen,

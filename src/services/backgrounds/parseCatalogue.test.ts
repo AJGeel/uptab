@@ -85,6 +85,20 @@ describe("parseCatalogue", () => {
     ]);
   });
 
+  it("reads a theme's blurb, if it has one", () => {
+    const parsed = parseCatalogue(
+      catalogue({
+        themes: [
+          { id: "holland", name: "Holland", blurb: "Windmills, mostly." },
+          { id: "safari", name: "Safari", blurb: 42 },
+        ],
+      }),
+    );
+
+    expect(parsed?.themes[0].blurb).toBe("Windmills, mostly.");
+    expect(parsed?.themes[1].blurb).toBeUndefined();
+  });
+
   it("ignores unknown fields", () => {
     const parsed = parseCatalogue(
       catalogue({
