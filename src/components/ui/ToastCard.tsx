@@ -1,9 +1,6 @@
 import { XIcon } from "@phosphor-icons/react";
 
-import { cn } from "@/src/utils";
-
 import Button, { buttonVariants } from "./Button";
-import { notificationStyles } from "../UpdateNotification/UpdateNotification";
 
 type Props = {
   title: string;
@@ -11,14 +8,14 @@ type Props = {
   onClose: () => void;
 };
 
-/** A toast, in the style of the update notification over the photo. */
+/**
+ * A toast, in the style of the update notification over the photo. No
+ * backdrop blur: Sonner animates the toast around it, which breaks the blur
+ * (Firefox the most). Behind another toast, its contents fade out, or they'd
+ * show through the one in front.
+ */
 const ToastCard = ({ title, onUndo, onClose }: Props) => (
-  <div
-    className={cn(
-      "flex w-full items-center gap-3 rounded-2xl py-1.5 pr-1.5 pl-4 text-sm",
-      notificationStyles.floating,
-    )}
-  >
+  <div className="flex w-full items-center gap-3 rounded-2xl bg-surface/95 py-1.5 pr-1.5 pl-4 text-sm text-black shadow-lg transition-colors duration-150 *:transition-opacity *:duration-200 group-data-[expanded=false]/toast:group-data-[front=false]/toast:*:opacity-0 hover:bg-surface">
     <p className="grow">{title}</p>
     {onUndo && (
       <Button

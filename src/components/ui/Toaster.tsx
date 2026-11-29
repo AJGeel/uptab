@@ -39,6 +39,8 @@ const Toaster = () => {
       position="bottom-right"
       offset={{ bottom: 72, right: 16 }}
       visibleToasts={3}
+      // For the cards to tell when they're stacked behind the front one.
+      toastOptions={{ className: "group/toast" }}
       style={{ fontFamily: "inherit", "--width": "320px" } as CSSProperties}
     />
   );
