@@ -7,6 +7,7 @@ import {
   MapPinIcon,
   PaletteIcon,
   SidebarSimpleIcon,
+  TrophyIcon,
 } from "@phosphor-icons/react";
 
 import UpTabIcon from "@/src/components/ui/UpTabIcon";
@@ -94,11 +95,13 @@ export const sections: Section[] = [
       sidebar: {
         ...settings.sidebar,
         showUpdates: defaultSettings.sidebar.showUpdates,
+        showTips: defaultSettings.sidebar.showTips,
         feedbackFrequency: defaultSettings.sidebar.feedbackFrequency,
         showFeedbackPrompt: defaultSettings.sidebar.showFeedbackPrompt,
       },
     }),
   },
+  { id: "tips", label: "Tips", icon: TrophyIcon },
   { id: "general", label: "About UpTab", icon: UpTabIcon },
   // Only while developing: production builds drop it.
   ...(import.meta.env.VITE_IS_DEV === "true"

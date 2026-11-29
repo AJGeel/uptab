@@ -6,9 +6,11 @@ import { Settings } from "@/src/services/settings/types";
 import AboutTab from "./AboutTab";
 import CalendarConnectionRow from "./CalendarConnectionRow";
 import DevEggs from "./DevEggs";
+import DevTips from "./DevTips";
 import DevTools from "./DevTools";
 import LocationTab from "./LocationTab";
 import SettingRow from "./SettingRow";
+import TipsTab from "./TipsTab";
 import Button, { buttonVariants } from "../../../ui/Button";
 import SearchEngineSelect from "../../../ui/SearchEngineSelect";
 import SegmentedControl from "../../../ui/SegmentedControl";
@@ -125,8 +127,16 @@ const SettingEntryRow = ({ entry, settings, query, onChange }: Props) => {
     return <DevEggs entry={entry} query={query} />;
   }
 
+  if (entry.content === "devTips") {
+    return <DevTips entry={entry} query={query} />;
+  }
+
   if (entry.content === "location") {
     return <LocationTab />;
+  }
+
+  if (entry.content === "tips") {
+    return <TipsTab />;
   }
 
   if (entry.content === "searchEngine") {

@@ -1,4 +1,5 @@
 import { Command } from "@/src/services/bookmarks/commands";
+import { completeTip } from "@/src/services/tips/completeTip";
 import { cn } from "@/src/utils";
 
 type Props = {
@@ -27,7 +28,10 @@ const CommandList = ({ commands, activeCommand, getId, onRun }: Props) => (
             isActive &&
               "bg-sky-500/10 text-sky-800 dark:bg-sky-500/25 dark:text-sky-300",
           )}
-          onClick={() => onRun(command)}
+          onClick={() => {
+            completeTip("sortCommands");
+            onRun(command);
+          }}
         >
           <span className="font-bold text-sky-600">:{command.name}</span>
           <span className="grow truncate text-sm">{command.description}</span>

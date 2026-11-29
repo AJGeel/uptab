@@ -18,7 +18,6 @@ const PARTS: { key: keyof SidebarSettings; label: string }[] = [
   { key: "showInfoWidget", label: "Weather & date" },
   { key: "showShortlinks", label: "Shortlinks" },
   { key: "showBookmarks", label: "Bookmarks" },
-  { key: "showUpdates", label: "Update news" },
   { key: "showFeedbackPrompt", label: "Feedback link" },
 ];
 

@@ -27,7 +27,7 @@
   <text x="442" y="222" font-size="13" font-weight="500" fill="#4b5563" text-anchor="start">settings, shortlinks</text>
   <text x="442" y="242" font-size="13" font-weight="500" fill="#4b5563" text-anchor="start">backgroundCatalogue, bookmarkIcons</text>
   <text x="442" y="262" font-size="13" font-weight="500" fill="#4b5563" text-anchor="start">recentIcons, cachedReverseGeocoding</text>
-  <text x="442" y="282" font-size="13" font-weight="500" fill="#4b5563" text-anchor="start">newUpdate, feedback and nudge dates</text>
+  <text x="442" y="282" font-size="13" font-weight="500" fill="#4b5563" text-anchor="start">newUpdate, feedback, nudge and tip dates</text>
   <text x="442" y="302" font-size="13" font-weight="500" fill="#4b5563" text-anchor="start">queryCache  (see below)</text>
   <text x="442" y="322" font-size="13" font-weight="500" fill="#4b5563" text-anchor="start">calendarUrl  (secret, see below)</text>
   <rect x="800" y="130" width="352" height="250" rx="14" fill="#e6f3fc" stroke="#25b1ff" stroke-width="1.5"/>

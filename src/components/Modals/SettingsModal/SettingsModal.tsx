@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 
 import {
   Modals,
@@ -12,6 +12,7 @@ import { useSettings } from "@/src/hooks/useSettings";
 import { hotkeys } from "@/src/services/hotkeys/hotkeys";
 
 import { CITY_SEARCH_ID } from "./partials/AddLocation";
+import GroupHeading from "./partials/GroupHeading";
 import SectionHeading from "./partials/SectionHeading";
 import SettingEntryRow from "./partials/SettingEntryRow";
 import { SETTING_ROW_ID_PREFIX } from "./partials/SettingRow";
@@ -167,14 +168,16 @@ const SettingsModal = () => {
               : undefined
           }
         />
-        {entries.map((entry) => (
-          <SettingEntryRow
-            key={entry.id}
-            entry={entry}
-            settings={settings}
-            query={query}
-            onChange={updateSettings}
-          />
+        {entries.map((entry, index) => (
+          <Fragment key={entry.id}>
+            <GroupHeading entry={entry} previous={entries[index - 1]} />
+            <SettingEntryRow
+              entry={entry}
+              settings={settings}
+              query={query}
+              onChange={updateSettings}
+            />
+          </Fragment>
         ))}
       </section>
     );

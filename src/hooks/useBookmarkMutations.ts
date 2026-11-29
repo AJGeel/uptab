@@ -8,6 +8,7 @@ import {
   setBookmarkIcon,
 } from "@/src/services/bookmarks/bookmarkIcons";
 import { addRecentIcon } from "@/src/services/recentIcons";
+import { completeTip } from "@/src/services/tips/completeTip";
 
 import { BOOKMARK_ICONS_QUERY_KEY } from "./queries/useBookmarkIcons";
 import { BOOKMARKS_QUERY_KEY } from "./queries/useBookmarks";
@@ -65,6 +66,10 @@ export const useBookmarkMutations = (onEdited: () => void) => {
       const after = await bookmarks.update(id, changes);
       await setBookmarkIcon(id, icon);
       await addRecentIcon(icon);
+
+      if (icon && icon !== iconBefore) {
+        completeTip("customIcons");
+      }
 
       return { id, before, after, iconBefore, icon };
     },

@@ -1,0 +1,189 @@
+import { ReactNode } from "react";
+
+import { useModalStore } from "@/src/hooks/stores/useModalStore";
+import { hotkeyDescriptions, hotkeys } from "@/src/services/hotkeys/hotkeys";
+import { Hotkeys } from "@/src/services/hotkeys/types";
+import { Settings } from "@/src/services/settings/types";
+import { TipId } from "@/src/services/tips/completeTip";
+
+import Button, { buttonVariants } from "../ui/Button";
+import Kbd from "../ui/Kbd";
+
+export type TipContext = {
+  settings: Settings;
+  isCalendarConnected: boolean;
+};
+
+export type Tip = {
+  /** Saved when it's shown and when it's done: keep it the same when the text changes. */
+  id: TipId;
+  content: ReactNode;
+  /** Left out while it doesn't apply, like a tip about a hidden card. */
+  when?: (context: TipContext) => boolean;
+};
+
+/** A key from the hotkeys list, as it's shown on this computer. */
+const Key = ({ hotkey }: { hotkey: Hotkeys }) => (
+  <Kbd hint={false}>{hotkeyDescriptions[hotkey].keyDisplay}</Kbd>
+);
+
+const hasBookmarks = ({ settings }: TipContext) =>
+  settings.sidebar.showBookmarks;
+
+const hasWeather = ({ settings }: TipContext) =>
+  settings.homescreen.showInfoWidget || settings.sidebar.showInfoWidget;
+
+/** In the order they're shown, one at a time. */
+export const tips: Tip[] = [
+  {
+    id: "searchBookmarks",
+    content: (
+      <>
+        Press <Key hotkey={hotkeys.slash} /> to search your bookmarks from
+        anywhere.
+      </>
+    ),
+    when: hasBookmarks,
+  },
+  {
+    id: "toggleSidebar",
+    content: (
+      <>
+        Press <Key hotkey={hotkeys.backslash} /> to open or close the sidebar.
+      </>
+    ),
+  },
+  {
+    id: "browsePhotos",
+    content: (
+      <>
+        Use <Key hotkey={hotkeys.left} /> and <Key hotkey={hotkeys.right} /> to
+        flip through photos.
+      </>
+    ),
+  },
+  {
+    id: "backgrounds",
+    content: (
+      <>
+        Press <Key hotkey={hotkeys.b} /> to pick background themes.
+      </>
+    ),
+  },
+  {
+    id: "lookAndFeel",
+    content: (
+      <>
+        Press <Key hotkey={hotkeys.l} /> to change theme and accent colour.
+      </>
+    ),
+  },
+  {
+    id: "hotkeys",
+    content: (
+      <>
+        Press <Key hotkey={hotkeys.questionMark} /> to see every keyboard
+        shortcut.
+      </>
+    ),
+  },
+  {
+    id: "viewTips",
+    content: (
+      <>
+        See which tips you&apos;ve unlocked under{" "}
+        <Button
+          variant={buttonVariants.inline}
+          label="Tips in preferences"
+          onClick={() => useModalStore.getState().openSettingsSection("tips")}
+        />
+        .
+      </>
+    ),
+  },
+  {
+    id: "undo",
+    content: (
+      <>
+        Changed something by accident? Press <Key hotkey={hotkeys.undo} /> to
+        undo it.
+      </>
+    ),
+  },
+  {
+    id: "sortCommands",
+    content: (
+      <>
+        Type <Kbd hint={false}>:</Kbd> in the bookmark search for sort commands,
+        like <Kbd hint={false}>:r</Kbd> for recently visited.
+      </>
+    ),
+    when: hasBookmarks,
+  },
+  {
+    id: "searchKeys",
+    content: (
+      <>
+        Pick a bookmark from the search with <Kbd hint={false}>↑</Kbd>{" "}
+        <Kbd hint={false}>↓</Kbd> and <Kbd hint={false}>Enter</Kbd>.
+      </>
+    ),
+    when: hasBookmarks,
+  },
+  {
+    id: "dragShortlinks",
+    content: "Drag your shortlinks to put them in your own order.",
+    when: ({ settings }) => settings.sidebar.showShortlinks,
+  },
+  {
+    id: "customIcons",
+    content:
+      "Right-click a bookmark or shortlink and edit it to give it its own icon or emoji.",
+    when: ({ settings }) =>
+      settings.sidebar.showBookmarks || settings.sidebar.showShortlinks,
+  },
+  {
+    id: "rightClick",
+    content:
+      "Right-click almost anything, like the photo, your bookmarks or the forecast, for quick actions.",
+  },
+  {
+    id: "forecast",
+    content:
+      "Click the weather for a forecast, and hover a day to focus on it.",
+    when: hasWeather,
+  },
+  {
+    id: "locations",
+    content:
+      "Want the weather somewhere else? Add more places under Location in preferences.",
+    when: hasWeather,
+  },
+  {
+    id: "calendar",
+    content:
+      "Connect your calendar to see your next meeting under the date, with a Join button.",
+    when: ({ isCalendarConnected }) => !isCalendarConnected,
+  },
+  {
+    id: "ownPhotos",
+    content:
+      "Use your own photos as backgrounds: add them under Photos in preferences.",
+  },
+  {
+    id: "themes",
+    content: "Try the dark theme, or the rainbow accent colour 🌈",
+    when: ({ settings }) =>
+      settings.appearance.theme !== "dark" &&
+      settings.appearance.accent !== "rainbow",
+  },
+  {
+    id: "hideCards",
+    content:
+      "Hide what you don't use: every card can be turned off in preferences.",
+  },
+  {
+    id: "searchPreferences",
+    content: "Looking for a setting? Search for it at the top of preferences.",
+  },
+];

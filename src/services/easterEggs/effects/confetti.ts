@@ -46,3 +46,31 @@ export const throwConfetti = () => {
 
   setTimeout(destroy, (LONGEST_LIFE / 60) * 1000 + 500);
 };
+
+/** Frames the longest-lived piece of a burst lasts. */
+const BURST_LIFE = 110;
+
+/** A small pop of confetti from one spot, like a tip that was just done. */
+export const burstConfetti = (x: number, y: number) => {
+  const { throwPieces, destroy } = createParticles({ zIndex: 45 });
+
+  throwPieces({
+    x,
+    y,
+    angle: 90,
+    spread: 160,
+    count: 60,
+    speed: [5, 12],
+    gravity: 0.3,
+    drag: 0.95,
+    size: [7, 12],
+    life: [70, BURST_LIFE],
+    spin: [4, 12],
+    sway: 0.8,
+    squash: 0.6,
+    shape: iconShape(STRIP_PATH),
+    colors: COLORS,
+  });
+
+  setTimeout(destroy, (BURST_LIFE / 60) * 1000 + 500);
+};

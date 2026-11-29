@@ -7,12 +7,14 @@ import {
   CloudSunIcon,
   HouseIcon,
   InfoIcon,
+  LightbulbIcon,
   MegaphoneIcon,
   PaletteIcon,
   SidebarSimpleIcon,
   BugBeetleIcon,
   ThermometerIcon,
   ThermometerSimpleIcon,
+  TrophyIcon,
   WindIcon,
 } from "@phosphor-icons/react";
 
@@ -26,6 +28,9 @@ import { AccentId, ThemeId } from "@/src/services/settings/types";
 import { MAX_EXTRA_FORECAST_DAYS } from "@/src/services/weather/constants";
 
 import { asString, field, SettingEntry } from "./settingsTypes";
+
+/** The notifications in the top right corner, and what's behind them. */
+export const UPDATES_AND_TIPS = "Updates & tips";
 
 export const generalEntries: SettingEntry[] = [
   {
@@ -197,6 +202,7 @@ export const generalEntries: SettingEntry[] = [
     kind: "switch",
     id: "sidebar.showUpdates",
     section: "appearance",
+    group: UPDATES_AND_TIPS,
     ...field("sidebar", "showUpdates"),
     title: "Update news",
     description: "Tells you when UpTab has something new. No spam, promise.",
@@ -204,26 +210,21 @@ export const generalEntries: SettingEntry[] = [
     icon: BellRingingIcon,
   },
   {
-    kind: "segmented",
-    id: "sidebar.feedbackFrequency",
+    kind: "switch",
+    id: "sidebar.showTips",
     section: "appearance",
-    ...asString(field("sidebar", "feedbackFrequency"), (value) =>
-      value === "monthly" || value === "never" ? value : "quarterly",
-    ),
-    title: "Feedback requests",
-    description: "How often UpTab asks what you think.",
-    keywords: ["notification", "survey", "ask", "prompt", "nudge", "often"],
-    icon: MegaphoneIcon,
-    options: [
-      { value: "monthly", label: "Monthly" },
-      { value: "quarterly", label: "3 months" },
-      { value: "never", label: "Never" },
-    ],
+    group: UPDATES_AND_TIPS,
+    ...field("sidebar", "showTips"),
+    title: "Show tips",
+    description: "Now and then, a tip about something UpTab can do.",
+    keywords: ["notification", "hint", "help", "tricks", "shortcuts"],
+    icon: LightbulbIcon,
   },
   {
     kind: "switch",
     id: "privacy.errorReporting",
     section: "appearance",
+    group: UPDATES_AND_TIPS,
     ...field("privacy", "errorReporting"),
     confirmChange: async (to) => {
       if (to) {
@@ -239,6 +240,34 @@ export const generalEntries: SettingEntry[] = [
       "Sends a report when UpTab breaks, so bugs get fixed. It never includes page addresses, locations, bookmarks or searches.",
     keywords: ["crash", "bug", "telemetry", "diagnostics", "privacy", "sentry"],
     icon: BugBeetleIcon,
+  },
+  {
+    kind: "segmented",
+    id: "sidebar.feedbackFrequency",
+    section: "appearance",
+    group: UPDATES_AND_TIPS,
+    ...asString(field("sidebar", "feedbackFrequency"), (value) =>
+      value === "monthly" || value === "never" ? value : "quarterly",
+    ),
+    title: "Feedback requests",
+    description: "How often UpTab asks what you think.",
+    keywords: ["notification", "survey", "ask", "prompt", "nudge", "often"],
+    icon: MegaphoneIcon,
+    options: [
+      { value: "monthly", label: "Monthly" },
+      { value: "quarterly", label: "3 months" },
+      { value: "never", label: "Never" },
+    ],
+  },
+  {
+    kind: "custom",
+    id: "tips.overview",
+    section: "tips",
+    content: "tips",
+    title: "Your tips",
+    description: "The tips you've completed, and how many are left.",
+    keywords: ["achievements", "progress", "unlocked", "completed", "hints"],
+    icon: TrophyIcon,
   },
   {
     kind: "custom",

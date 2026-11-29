@@ -1,4 +1,5 @@
 import { useModalStore } from "@/src/hooks/stores/useModalStore";
+import { completeTip } from "@/src/services/tips/completeTip";
 import { createUndoStack } from "@/src/utils/undoStack";
 
 const undoStack = createUndoStack();
@@ -46,10 +47,15 @@ const runUndo = async (id?: string) => {
   const say = (title: string) => show(title, { id: entry.id });
 
   try {
+    const isUndone = await entry.undo();
+
+    // Without an id, it's the key: what the tip teaches.
+    if (isUndone && !id) {
+      completeTip("undo");
+    }
+
     await say(
-      (await entry.undo())
-        ? `Undone: ${entry.label}`
-        : `Can't undo: it changed since`,
+      isUndone ? `Undone: ${entry.label}` : `Can't undo: it changed since`,
     );
   } catch {
     await say("Couldn't undo");

@@ -7,9 +7,11 @@ export type SidebarSettings = {
   showShortlinks: boolean;
   showBookmarks: boolean;
   showUpdates: boolean;
+  /** Now and then, a tip about something UpTab can do. */
+  showTips: boolean;
   showInfoWidget: boolean;
   showFeedbackPrompt: boolean;
-  /** How often the feedback ask replaces the update notification. */
+  /** How often UpTab asks for feedback. */
   feedbackFrequency: FeedbackFrequency;
   isOpen: boolean;
   shortlinkColumns: 1 | 2 | 3;

@@ -32,6 +32,7 @@ import { useShortlinkToast } from "@/src/hooks/useShortlinkToast";
 import { reorderShortlinks } from "@/src/services/shortlinks/reorderShortlinks";
 import { withSwapped } from "@/src/services/shortlinks/restoreShortlinks";
 import { Shortlink as ShortlinkType } from "@/src/services/shortlinks/types";
+import { completeTip } from "@/src/services/tips/completeTip";
 import { cn } from "@/src/utils";
 
 import EmptyState from "./partials/EmptyState";
@@ -130,6 +131,7 @@ const Shortlinks = () => {
     );
 
     await reorderMutation.mutateAsync(updatedItems);
+    completeTip("dragShortlinks");
 
     const [a, b] = [String(active.id), String(over.id)];
     shortlinkToast("Links swapped", (list) => withSwapped(list, a, b));

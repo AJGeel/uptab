@@ -4,6 +4,7 @@ import { useEggStore } from "@/src/hooks/stores/useEggStore";
 import { Modals, useModalStore } from "@/src/hooks/stores/useModalStore";
 import useKeyPress from "@/src/hooks/useKeyPress";
 import { hotkeys } from "@/src/services/hotkeys/hotkeys";
+import { completeTip } from "@/src/services/tips/completeTip";
 
 import { pickAlreadyHereMessage } from "./alreadyHereMessages";
 import ShortcutPalette from "./partials/ShortcutPalette";
@@ -62,6 +63,10 @@ const HotkeysModal = () => {
   }, [joke]);
 
   useKeyPress(hotkeys.questionMark, () => {
+    if (!isOpen) {
+      completeTip("hotkeys");
+    }
+
     setActiveModal(isOpen ? null : Modals.hotkey);
   });
 

@@ -6,6 +6,7 @@ import {
   deleteLocalPhotos,
   getLocalPhotos,
 } from "@/src/services/backgrounds/localPhotos";
+import { completeTip } from "@/src/services/tips/completeTip";
 
 const LOCAL_PHOTOS_QUERY_KEY = ["localPhotos"] as const;
 
@@ -33,6 +34,7 @@ export const useLocalPhotos = () => {
       onProgress?: (done: number) => void;
     }) => addLocalPhotos(files, onProgress),
     ...options,
+    onSuccess: () => completeTip("ownPhotos"),
   });
   const remove = useMutation({ mutationFn: deleteLocalPhotos, ...options });
   const clear = useMutation({ mutationFn: clearLocalPhotos, ...options });

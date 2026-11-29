@@ -20,6 +20,7 @@ import {
   withRestored,
   withReverted,
 } from "@/src/services/shortlinks/restoreShortlinks";
+import { completeTip } from "@/src/services/tips/completeTip";
 import { normalizeUrl } from "@/src/utils/normalizeUrl";
 
 import FormField from "./partials/FormField";
@@ -114,6 +115,7 @@ const ShortlinksModal = () => {
 
     if (payload.icon) {
       await addRecentIcon(payload.icon);
+      completeTip("customIcons");
       queryClient.invalidateQueries({ queryKey: RECENT_ICONS_QUERY_KEY });
     }
 

@@ -26,6 +26,7 @@ export type SettingsSection =
   | "weather"
   | "calendar"
   | "appearance"
+  | "tips"
   | "general"
   /** Development builds only. */
   | "dev";

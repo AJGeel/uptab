@@ -13,6 +13,7 @@ import {
 } from "@/src/services/backgrounds/pickDailyImage";
 import { BackgroundImage } from "@/src/services/backgrounds/types";
 import { hotkeys } from "@/src/services/hotkeys/hotkeys";
+import { completeTip } from "@/src/services/tips/completeTip";
 
 import BackgroundRow, { Cover } from "./partials/BackgroundRow";
 import ThemeContextMenu from "./partials/ThemeContextMenu";
@@ -170,6 +171,10 @@ const BackgroundsModal = () => {
     if (activeModal === modal) {
       closeModal();
     } else {
+      if (!activeEgg) {
+        completeTip("backgrounds");
+      }
+
       setActiveModal(modal);
     }
   });

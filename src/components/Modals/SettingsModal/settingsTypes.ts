@@ -16,6 +16,8 @@ export type Section = {
 type Base = {
   id: string;
   section: SettingsSection;
+  /** A heading inside the section, over the entries that share it. Keep them together. */
+  group?: string;
   title: string;
   /** Shorter, for toasts, when the title is long or unclear outside its section. */
   toastTitle?: string;
@@ -71,9 +73,11 @@ export type CustomEntry = Base & {
     /** One of the developer tools, told apart by its id. */
     | "dev"
     | "devEggs"
+    | "devTips"
     | "localPhotos"
     | "location"
-    | "searchEngine";
+    | "searchEngine"
+    | "tips";
 };
 
 export type SettingEntry =

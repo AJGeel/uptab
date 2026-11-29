@@ -13,6 +13,7 @@ import { Modals, useModalStore } from "@/src/hooks/stores/useModalStore";
 import { isEditableElement } from "@/src/hooks/useKeyPress";
 import { hotkeyDescriptions, hotkeys } from "@/src/services/hotkeys/hotkeys";
 import { Hotkeys } from "@/src/services/hotkeys/types";
+import { completeTip } from "@/src/services/tips/completeTip";
 import { cn } from "@/src/utils";
 
 import Kbd from "./Kbd";
@@ -59,6 +60,8 @@ const ContextMenu = ({
 
         if (onOpen?.(event.target as Element) === false) {
           event.preventBaseUIHandler();
+        } else {
+          completeTip("rightClick");
         }
       }}
     >

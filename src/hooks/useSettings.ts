@@ -19,6 +19,7 @@ import {
   Settings,
   SidebarSettings,
 } from "../services/settings/types";
+import { completeTip, tipsDoneBy } from "../services/tips/completeTip";
 
 const SETTINGS_QUERY_KEY = ["settings"] as const;
 
@@ -82,6 +83,8 @@ export const useSettings = () => {
     if (changes.length === 0) {
       return;
     }
+
+    tipsDoneBy(changes).forEach(completeTip);
 
     toastUndoable(label, async () => {
       const current =

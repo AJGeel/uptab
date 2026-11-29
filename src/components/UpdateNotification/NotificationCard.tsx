@@ -20,7 +20,7 @@ export const notificationActionStyles =
 const NotificationCard = ({ children, onHide, setting }: Props) => (
   <div
     data-setting={setting}
-    className="flex w-full items-center gap-2 rounded-2xl bg-surface/95 p-2 pl-4 text-black shadow-lg transition-colors duration-150 *:transition-opacity *:duration-200 group-data-[expanded=false]/toast:group-data-[front=false]/toast:*:opacity-0 hover:bg-surface"
+    className="relative flex w-full items-center gap-2 rounded-2xl bg-surface/95 p-2 pl-4 text-black shadow-lg transition-colors duration-150 *:transition-opacity *:duration-200 group-data-[expanded=false]/toast:group-data-[front=false]/toast:*:opacity-0 hover:bg-surface"
   >
     {children}
     <button

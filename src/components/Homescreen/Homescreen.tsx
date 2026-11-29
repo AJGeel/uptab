@@ -16,6 +16,7 @@ import { useSettings } from "@/src/hooks/useSettings";
 import { useTheme } from "@/src/hooks/useTheme";
 import { eggs } from "@/src/services/easterEggs/eggs";
 import { hotkeys } from "@/src/services/hotkeys/hotkeys";
+import { completeTip } from "@/src/services/tips/completeTip";
 import { cn } from "@/src/utils";
 
 import { BOOKMARK_SEARCH_ID } from "../Bookmarks/partials/SearchBookmarks";
@@ -58,7 +59,10 @@ const Homescreen = () => {
   const eggTooltip = "You found an easter egg!";
   const showEgg = () => setActiveModal(ModalIds.easterEgg);
 
-  useKeyPress(hotkeys.backslash, () => toggleSidebarSetting("isOpen"));
+  useKeyPress(hotkeys.backslash, () => {
+    completeTip("toggleSidebar");
+    void toggleSidebarSetting("isOpen");
+  });
   useKeyPress(hotkeys.slash, (event) => {
     // Without the bookmarks card there's nothing to search, and the setting wins.
     if (activeModal || !settings?.sidebar.showBookmarks) {
@@ -67,6 +71,7 @@ const Homescreen = () => {
 
     // Or the slash itself would be typed into the box.
     event.preventDefault();
+    completeTip("searchBookmarks");
 
     const focusSearch = () =>
       document.getElementById(BOOKMARK_SEARCH_ID)?.focus();
@@ -104,6 +109,7 @@ const Homescreen = () => {
   }, [isSidebarOpen, activeModal, setSidebarOpen]);
   useKeyPress(hotkeys.l, () => {
     if (!activeModal) {
+      completeTip("lookAndFeel");
       openSettingsSection("appearance");
     } else if (
       activeModal === ModalIds.settings &&
@@ -115,11 +121,13 @@ const Homescreen = () => {
   // An easter egg has the photo, so the arrows leave the pick alone.
   useKeyPress("ArrowRight", () => {
     if (!egg) {
+      completeTip("browsePhotos");
       browse(1);
     }
   });
   useKeyPress("ArrowLeft", () => {
     if (!egg) {
+      completeTip("browsePhotos");
       browse(-1);
     }
   });
@@ -136,13 +144,7 @@ const Homescreen = () => {
     <>
       <Modals />
       <ActiveHotkeyIndicator />
-      {settings && (
-        <Notification
-          showUpdates={settings.sidebar.showUpdates}
-          feedbackFrequency={settings.sidebar.feedbackFrequency}
-          isErrorReportingOn={settings.privacy.errorReporting}
-        />
-      )}
+      {settings && <Notification settings={settings} />}
       <div className="relative flex size-full max-h-screen min-h-screen items-stretch overflow-hidden">
         <Sidebar
           isExpanded={!!isSidebarOpen}

@@ -1,28 +1,18 @@
 import { lazy, Suspense, useState } from "react";
 
 import { useNotifications } from "@/src/hooks/useNotification";
-import { FeedbackFrequency } from "@/src/services/settings/types";
+import { Settings } from "@/src/services/settings/types";
 
 // Sonner loads with the first notification, not with the page.
 const NotificationToaster = lazy(() => import("./NotificationToaster"));
 
 type Props = {
-  showUpdates: boolean;
-  feedbackFrequency: FeedbackFrequency;
-  isErrorReportingOn: boolean;
+  settings: Settings;
 };
 
-/** An update, an error reports nudge and a feedback ask: up to two, stacked. */
-const Notification = ({
-  showUpdates,
-  feedbackFrequency,
-  isErrorReportingOn,
-}: Props) => {
-  const { kinds, hide } = useNotifications({
-    showUpdates,
-    feedbackFrequency,
-    isErrorReportingOn,
-  });
+/** An update, an error reports nudge, a feedback ask and a tip: up to two, stacked. */
+const Notification = ({ settings }: Props) => {
+  const { kinds, tip, hide } = useNotifications(settings);
 
   // Kept once loaded, so the last one closed still animates out.
   const [isLoaded, setIsLoaded] = useState(false);
@@ -37,7 +27,7 @@ const Notification = ({
 
   return (
     <Suspense>
-      <NotificationToaster kinds={kinds} onHide={hide} />
+      <NotificationToaster kinds={kinds} tip={tip} onHide={hide} />
     </Suspense>
   );
 };

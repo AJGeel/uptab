@@ -1,9 +1,10 @@
 import { CaretDownIcon } from "@phosphor-icons/react";
-import { lazy, ReactNode, Suspense, useMemo, useState } from "react";
+import { lazy, ReactNode, Suspense, useEffect, useMemo, useState } from "react";
 
 import { useLocationAndWeather } from "@/src/hooks/queries/useLocationAndWeather";
 import { Modals, useModalStore } from "@/src/hooks/stores/useModalStore";
 import { useSettings } from "@/src/hooks/useSettings";
+import { completeTip } from "@/src/services/tips/completeTip";
 import { DEFAULT_EXTRA_FORECAST_DAYS } from "@/src/services/weather/constants";
 import { cn } from "@/src/utils";
 
@@ -81,6 +82,12 @@ const WeatherForecastModal = () => {
   const isPending = status === "loading";
   const isError = status === "locationError" || status === "weatherError";
   const isVisible = activeModal === Modals.weather_forecast;
+
+  useEffect(() => {
+    if (isVisible) {
+      completeTip("forecast");
+    }
+  }, [isVisible]);
 
   const mood =
     isVisible && weatherData ? getForecastMood(weatherData.hourly) : undefined;

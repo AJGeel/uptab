@@ -7,6 +7,7 @@ export const defaultSettings: Settings = {
     showShortlinks: true,
     showBookmarks: true,
     showUpdates: true,
+    showTips: true,
     showInfoWidget: true,
     showFeedbackPrompt: true,
     feedbackFrequency: "quarterly",
