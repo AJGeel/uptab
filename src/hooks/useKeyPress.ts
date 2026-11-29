@@ -18,8 +18,9 @@ export const isEditableElement = (element: EventTarget | null): boolean => {
   );
 };
 
+/** Calls back on the key, or on any of the keys when there are several for the same thing. */
 const useKeyPress = (
-  targetKey: Hotkeys,
+  targetKey: Hotkeys | Hotkeys[],
   callback: (event: KeyboardEvent) => void,
 ) => {
   const handleKeyPress = useCallback(
@@ -32,7 +33,9 @@ const useKeyPress = (
         return;
       }
 
-      if (event.key === targetKey) {
+      const keys: string[] = Array.isArray(targetKey) ? targetKey : [targetKey];
+
+      if (keys.includes(event.key)) {
         callback(event);
       }
     },

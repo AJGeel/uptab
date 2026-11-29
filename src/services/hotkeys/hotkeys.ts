@@ -2,7 +2,9 @@ import { HotkeyDescription, Hotkeys } from "./types";
 
 export const hotkeys = {
   slash: "/",
-  comma: ",",
+  p: "p",
+  /** The same as P: for "menu". */
+  m: "m",
   backslash: "\\",
   questionMark: "?",
   left: "ArrowLeft",
@@ -18,9 +20,13 @@ export const hotkeyDescriptions: Record<Hotkeys, HotkeyDescription> = {
     keyDisplay: "/",
     description: "Search your bookmarks",
   },
-  [hotkeys.comma]: {
-    keyDisplay: ",",
-    description: "View/hide the settings menu",
+  [hotkeys.p]: {
+    keyDisplay: "P",
+    description: "View/hide your preferences",
+  },
+  [hotkeys.m]: {
+    keyDisplay: "M",
+    description: "View/hide your preferences",
   },
   [hotkeys.backslash]: {
     keyDisplay: "\\",

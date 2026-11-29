@@ -107,7 +107,7 @@ export const layoutEntries: SettingEntry[] = [
       "A shortcut to these settings. It's also shown at the bottom of the sidebar.",
     keywords: ["settings", "edit", "shortcut", "hotkey", "gear", "corner"],
     icon: SlidersHorizontalIcon,
-    hotkey: hotkeys.comma,
+    hotkey: hotkeys.p,
   },
   {
     kind: "segmented",

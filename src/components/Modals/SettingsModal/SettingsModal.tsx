@@ -102,7 +102,7 @@ const SettingsModal = () => {
     closeModal();
   };
 
-  useKeyPress(hotkeys.comma, () => {
+  useKeyPress([hotkeys.p, hotkeys.m], () => {
     if (activeModal === Modals.settings) {
       close();
     } else {

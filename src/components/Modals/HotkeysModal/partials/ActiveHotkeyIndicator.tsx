@@ -26,6 +26,11 @@ export const ActiveHotkeyIndicator = () => {
         return;
       }
 
+      // The developer tools only exist in dev builds.
+      if (event.key === hotkeys.d && import.meta.env.VITE_IS_DEV !== "true") {
+        return;
+      }
+
       if (Object.values(hotkeys).includes(event.key as Hotkeys)) {
         setPressedKey(event.key as Hotkeys);
         setAnimationKey((key) => key + 1);
