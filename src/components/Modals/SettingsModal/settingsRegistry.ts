@@ -101,7 +101,7 @@ export const sections: Section[] = [
       },
     }),
   },
-  { id: "tips", label: "Tips", icon: TrophyIcon },
+  { id: "tips", label: "Tips & tricks", icon: TrophyIcon },
   { id: "general", label: "About UpTab", icon: UpTabIcon },
   // Only while developing: production builds drop it.
   ...(import.meta.env.VITE_IS_DEV === "true"

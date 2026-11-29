@@ -94,7 +94,7 @@ export const tips: Tip[] = [
         See which tips you&apos;ve unlocked under{" "}
         <Button
           variant={buttonVariants.inline}
-          label="Tips in preferences"
+          label="Tips & tricks in preferences"
           onClick={() => useModalStore.getState().openSettingsSection("tips")}
         />
         .

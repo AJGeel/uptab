@@ -57,7 +57,8 @@ export const devEntries: SettingEntry[] =
           group: "Tips",
           content: "devTips",
           title: "Tip progress",
-          description: "Every tip done, or none: for the overview under Tips.",
+          description:
+            "Every tip done, or none: for the overview under Tips & tricks.",
           keywords: ["tips", "unlock", "lock", "completed", "debug", "dev"],
           icon: TrophyIcon,
         },

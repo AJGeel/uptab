@@ -1,13 +1,63 @@
 import { CheckCircleIcon, LockSimpleIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
+import { toast } from "@/src/components/ui/toast";
 import { tips } from "@/src/components/UpdateNotification/tips";
 import {
   completeTip,
   getCompletedTips,
   useCompletedTips,
 } from "@/src/services/tips/completeTip";
+
+/** What a locked tip is called, at random. */
+const LOCKED_NAMES = [
+  "Locked tip",
+  "Top secret",
+  "Classified",
+  "Still a mystery",
+  "Under wraps",
+  "Redacted",
+  "Nice try",
+  "Not yet, friend",
+  "Hidden gem",
+  "Shh…",
+  "???",
+];
+
+/** The "hint", which is no hint at all. */
+const HINTS = [
+  "Psst… keep an eye on the top right corner 👀",
+  "Hint: the top right corner knows things.",
+  "Watch the top right corner. Closely. 👀",
+  "Rumour has it the top right corner gives out tips.",
+  "The answers lie in the top right corner. Probably.",
+  "Top right corner. That's all I'm saying. 🤐",
+  "Have you tried looking in the top right corner?",
+  "Keep your eyes peeled on the top right corner.",
+];
+
+/** How long before you can ask for another hint. */
+const HINT_COOLDOWN_MS = 10_000;
+
+let lastHint: string | undefined;
+
+/** A different one from the last time. */
+const pickHint = () => {
+  const options = HINTS.filter((hint) => hint !== lastHint);
+
+  lastHint = options[Math.floor(Math.random() * options.length)];
+
+  return lastHint;
+};
+
+/** A random name for each locked tip, never the same as the one above it. */
+const pickLockedNames = (count: number) =>
+  Array.from({ length: count }).reduce<string[]>((names) => {
+    const options = LOCKED_NAMES.filter((name) => name !== names.at(-1));
+
+    return [...names, options[Math.floor(Math.random() * options.length)]];
+  }, []);
 
 /**
  * The tips done so far, and a count of the rest. The ones still to do stay
@@ -26,8 +76,23 @@ const TipsTab = () => {
 
   useEffect(() => completeTip("viewTips"), []);
 
+  // Picked once, for as many as there are tips: fewer locked ones take the first few.
+  const [lockedNames] = useState(() => pickLockedNames(tips.length));
+  // The locked tips someone just asked a hint for: their button rests a while.
+  const [hinted, setHinted] = useState<string[]>([]);
+
+  const askHint = (id: string) => {
+    toast(pickHint());
+    setHinted((ids) => [...ids, id]);
+    setTimeout(
+      () => setHinted((ids) => ids.filter((hintedId) => hintedId !== id)),
+      HINT_COOLDOWN_MS,
+    );
+  };
+
   const done = tips.filter(({ id }) => isDone(id));
-  const lockedCount = tips.length - done.length;
+  const locked = tips.filter(({ id }) => !isDone(id));
+  const lockedCount = locked.length;
 
   return (
     <div className="px-3" data-setting="tips.overview">
@@ -72,15 +137,28 @@ const TipsTab = () => {
             <span>{tip.content}</span>
           </li>
         ))}
-        {Array.from({ length: lockedCount }, (_, index) => (
-          <li
-            key={index}
-            className="flex items-center gap-3 rounded-xl border border-dashed border-black/15 p-3 text-gray-500"
-          >
-            <LockSimpleIcon className="size-5 shrink-0" />
-            Locked tip
-          </li>
-        ))}
+        {locked.map(({ id }, index) => {
+          // Its id is only a key: the tip itself stays hidden.
+          const isHinted = hinted.includes(id);
+
+          return (
+            <li
+              key={id}
+              className="group flex items-center gap-3 rounded-xl border border-dashed border-black/15 p-3 text-gray-500"
+            >
+              <LockSimpleIcon className="size-5 shrink-0" />
+              <span className="grow">{lockedNames[index]}</span>
+              {/* In place but invisible until hovered, so showing it moves nothing. Resting after a hint. */}
+              <button
+                disabled={isHinted}
+                className="-my-1 shrink-0 rounded-lg px-2 py-1 text-sm font-medium text-sky-700 opacity-0 duration-150 group-focus-within:opacity-100 group-hover:opacity-100 not-disabled:hover:bg-sky-500/10 focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:outline-hidden disabled:cursor-default disabled:text-gray-500 dark:text-sky-300 dark:disabled:text-gray-500"
+                onClick={() => askHint(id)}
+              >
+                Get a hint
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
