@@ -184,9 +184,27 @@ export const generalEntries: SettingEntry[] = [
     icon: ConfettiIcon,
   },
   {
+    kind: "custom",
+    id: "general.about",
+    section: "general",
+    content: "about",
+    title: "About UpTab",
+    description: "The version you're on, what's new and whether there's more.",
+    keywords: [
+      "version",
+      "update",
+      "changelog",
+      "latest",
+      "release",
+      "credit",
+      "author",
+    ],
+    icon: InfoIcon,
+  },
+  {
     kind: "switch",
     id: "sidebar.showUpdates",
-    section: "appearance",
+    section: "general",
     group: UPDATES_AND_TIPS,
     ...field("sidebar", "showUpdates"),
     title: "Update news",
@@ -197,7 +215,7 @@ export const generalEntries: SettingEntry[] = [
   {
     kind: "switch",
     id: "sidebar.showTips",
-    section: "appearance",
+    section: "general",
     group: UPDATES_AND_TIPS,
     ...field("sidebar", "showTips"),
     title: "Show tips",
@@ -208,7 +226,7 @@ export const generalEntries: SettingEntry[] = [
   {
     kind: "switch",
     id: "privacy.errorReporting",
-    section: "appearance",
+    section: "general",
     group: UPDATES_AND_TIPS,
     ...field("privacy", "errorReporting"),
     confirmChange: async (to) => {
@@ -229,7 +247,7 @@ export const generalEntries: SettingEntry[] = [
   {
     kind: "segmented",
     id: "sidebar.feedbackFrequency",
-    section: "appearance",
+    section: "general",
     group: UPDATES_AND_TIPS,
     ...asString(field("sidebar", "feedbackFrequency"), (value) =>
       value === "monthly" || value === "never" ? value : "quarterly",
@@ -253,23 +271,5 @@ export const generalEntries: SettingEntry[] = [
     description: "The tips you've completed, and how many are left.",
     keywords: ["achievements", "progress", "unlocked", "completed", "hints"],
     icon: TrophyIcon,
-  },
-  {
-    kind: "custom",
-    id: "general.about",
-    section: "general",
-    content: "about",
-    title: "About UpTab",
-    description: "The version you're on, what's new and whether there's more.",
-    keywords: [
-      "version",
-      "update",
-      "changelog",
-      "latest",
-      "release",
-      "credit",
-      "author",
-    ],
-    icon: InfoIcon,
   },
 ];

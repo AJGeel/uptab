@@ -21,7 +21,7 @@ const ErrorReportsNotification = ({ onHide }: Props) => {
     <NotificationCard onHide={onHide}>
       <button
         className={notificationActionStyles}
-        onClick={() => openSettingsSection("appearance", "errorReports")}
+        onClick={() => openSettingsSection("general", "errorReports")}
       >
         <BugBeetleIcon weight="duotone" className="size-5 shrink-0" />
         Help me fix bugs! Want to send error reports?

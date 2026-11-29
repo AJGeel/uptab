@@ -87,7 +87,7 @@ const NotificationContextMenu = ({ children }: { children: ReactNode }) => {
       <MenuSeparator />
       <MenuItem
         icon={GearSixIcon}
-        onClick={() => openSettingsSection("appearance", "updateNews")}
+        onClick={() => openSettingsSection("general", "updateNews")}
       >
         Updates & tips preferences
       </MenuItem>

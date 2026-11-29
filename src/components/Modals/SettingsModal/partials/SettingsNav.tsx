@@ -56,7 +56,8 @@ const SettingsNav = ({
   return (
     <div
       onKeyDown={handleKeyDown}
-      className="flex shrink-0 flex-col gap-3 sm:sticky sm:top-0 sm:w-52 sm:self-start"
+      // Side by side, it scrolls apart from the settings (stacked, together). Room for focus rings.
+      className="flex shrink-0 flex-col gap-3 sm:h-full sm:w-54 sm:overflow-y-auto sm:p-1 sm:pb-6"
     >
       <label className="relative block">
         <span className="sr-only">Search settings</span>

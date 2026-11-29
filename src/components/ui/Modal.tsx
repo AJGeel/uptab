@@ -30,6 +30,8 @@ type Props = PropsWithChildren<{
   onEscape?: () => boolean;
   /** What to focus when it opens, instead of the first field. */
   initialFocus?: ComponentProps<typeof Dialog.Popup>["initialFocus"];
+  /** The contents scroll in parts of their own: the body only gives them its height. */
+  scrollsItself?: boolean;
   className?: string;
 }>;
 
@@ -108,6 +110,7 @@ const Modal = ({
   isVisible,
   onEscape,
   initialFocus,
+  scrollsItself = false,
   ...modalProps
 }: Props) => {
   const { title, subtitle, banner, footer, children } =
@@ -184,13 +187,16 @@ const Modal = ({
           <div
             ref={setBody}
             className={cn(
-              // Keeps room for the scrollbar, so contents growing past the edge don't get narrower.
-              "min-h-0 flex-1 scrollbar-gutter-stable overflow-y-auto px-6 pb-6",
+              scrollsItself
+                ? // The parts inside bring their own padding, and scrollbars at the edge.
+                  "min-h-0 flex-1 overflow-hidden pl-5"
+                : // Keeps room for the scrollbar, so contents growing past the edge don't get narrower.
+                  "min-h-0 flex-1 scrollbar-gutter-stable overflow-y-auto px-6 pb-6",
               banner && "pt-6",
               footer && isOverflowing && "border-b border-black/10",
             )}
           >
-            <div>
+            <div className={cn(scrollsItself && "h-full")}>
               {subtitle && (
                 <Dialog.Description
                   className={cn(

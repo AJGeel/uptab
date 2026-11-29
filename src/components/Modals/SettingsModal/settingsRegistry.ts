@@ -25,12 +25,27 @@ export type {
   SwitchEntry,
 } from "./settingsTypes";
 
-export const sections: Section[] = [
+const allSections: Section[] = [
+  {
+    id: "general",
+    label: "About UpTab",
+    icon: UpTabIcon,
+    // Updates & tips. Not error reports: turning those back on asks the browser first.
+    reset: (settings) => ({
+      ...settings,
+      sidebar: {
+        ...settings.sidebar,
+        showUpdates: defaultSettings.sidebar.showUpdates,
+        showTips: defaultSettings.sidebar.showTips,
+        feedbackFrequency: defaultSettings.sidebar.feedbackFrequency,
+      },
+    }),
+  },
   {
     id: "sidebar",
     label: "Sidebar",
     icon: SidebarSimpleIcon,
-    // Only what's on this page: the rest of the sidebar group is under Look & feel.
+    // Only what's on this page: the rest of the sidebar group is under About UpTab.
     reset: (settings) => {
       const { sidebar, calendar, search } = defaultSettings;
 
@@ -99,18 +114,16 @@ export const sections: Section[] = [
     reset: (settings) => ({
       ...settings,
       appearance: defaultSettings.appearance,
-      sidebar: {
-        ...settings.sidebar,
-        showUpdates: defaultSettings.sidebar.showUpdates,
-        showTips: defaultSettings.sidebar.showTips,
-        feedbackFrequency: defaultSettings.sidebar.feedbackFrequency,
-      },
     }),
   },
   { id: "tips", label: "Tips & tricks", icon: TrophyIcon },
-  { id: "general", label: "About UpTab", icon: UpTabIcon },
   // Only while developing: production builds drop it.
   ...(import.meta.env.VITE_IS_DEV === "true"
     ? [{ id: "dev", label: "Dev Tools", icon: BugIcon } satisfies Section]
     : []),
 ];
+
+/** A to Z, as the menu lists them. */
+export const sections = [...allSections].sort((a, b) =>
+  a.label.localeCompare(b.label),
+);

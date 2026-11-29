@@ -63,7 +63,7 @@ const WhatsNewModal = () => {
             <span aria-hidden>·</span>
             <button
               className="underline duration-150 hover:no-underline"
-              onClick={() => openSettingsSection("appearance", "updateNews")}
+              onClick={() => openSettingsSection("general", "updateNews")}
             >
               Hide these?
             </button>

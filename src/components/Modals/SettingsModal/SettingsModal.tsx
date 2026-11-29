@@ -95,7 +95,7 @@ const SettingsModal = () => {
     ({ id }) => (matchCounts?.[id] ?? 0) > 0,
   )?.id;
   const activeSection =
-    chosenSection ?? requestedSection ?? firstMatchingSection ?? sections[0].id;
+    chosenSection ?? requestedSection ?? firstMatchingSection ?? "general";
 
   const close = () => {
     setQuery("");
@@ -226,9 +226,10 @@ const SettingsModal = () => {
       }}
       title="Edit Preferences"
       className="h-[min(39rem,calc(100dvh-2rem))] w-[calc(100vw-2rem)] max-w-208"
+      scrollsItself
     >
       {!!settings && (
-        <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:gap-6">
+        <div className="mt-3 flex h-[calc(100%-0.75rem)] flex-col gap-4 overflow-y-auto pr-6 pb-6 pl-1 sm:flex-row sm:gap-4 sm:overflow-visible sm:p-0">
           <SettingsNav
             sections={sections}
             activeSection={activeSection}
@@ -240,7 +241,7 @@ const SettingsModal = () => {
             onResetEverything={() => setIsConfirmingReset(true)}
           />
 
-          <div className="min-w-0 grow">
+          <div className="min-w-0 grow sm:h-full sm:scrollbar-gutter-stable sm:overflow-y-auto sm:p-1 sm:pr-6 sm:pb-6">
             {isSearching && matches.length === 0 && (
               <p className="px-3 py-1.5 text-gray-600">
                 Nothing matches that. Try another word?
