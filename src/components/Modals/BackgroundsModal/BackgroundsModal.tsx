@@ -15,6 +15,7 @@ import { BackgroundImage } from "@/src/services/backgrounds/types";
 import { hotkeys } from "@/src/services/hotkeys/hotkeys";
 
 import BackgroundRow, { Cover } from "./partials/BackgroundRow";
+import ThemeContextMenu from "./partials/ThemeContextMenu";
 import Button, { buttonVariants } from "../../ui/Button";
 import Modal from "../../ui/Modal";
 import QuickSettings from "../SettingsModal/partials/QuickSettings";
@@ -241,19 +242,36 @@ const BackgroundsModal = () => {
       </button>
       <div className="mt-3 divide-y overflow-hidden rounded-xl border">
         {themes.map((theme) => (
-          <BackgroundRow
+          <ThemeContextMenu
             key={theme.id}
             name={theme.name}
-            blurb={
-              theme.id === LOCAL_THEME ? "Only in this browser" : theme.blurb
+            isOn={selected.includes(theme.id)}
+            isOnly={selected.length === 1 && selected[0] === theme.id}
+            isAll={selected.length === themes.length}
+            onToggle={() => toggle(theme.id)}
+            onOnly={() =>
+              void setBackgroundSettings(
+                { themes: [theme.id] },
+                `Only ${theme.name}`,
+              )
             }
-            count={theme.count}
-            covers={theme.covers}
-            isSelected={selected.includes(theme.id)}
-            isNew={opened.newThemes.includes(theme.id)}
-            isLocked={selected.length === 1 && selected[0] === theme.id}
-            onClick={() => toggle(theme.id)}
-          />
+            onAll={() =>
+              void setBackgroundSettings({ themes: [] }, "All backgrounds on")
+            }
+          >
+            <BackgroundRow
+              name={theme.name}
+              blurb={
+                theme.id === LOCAL_THEME ? "Only in this browser" : theme.blurb
+              }
+              count={theme.count}
+              covers={theme.covers}
+              isSelected={selected.includes(theme.id)}
+              isNew={opened.newThemes.includes(theme.id)}
+              isLocked={selected.length === 1 && selected[0] === theme.id}
+              onClick={() => toggle(theme.id)}
+            />
+          </ThemeContextMenu>
         ))}
       </div>
     </Modal>

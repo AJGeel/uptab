@@ -3,6 +3,7 @@ import { ComponentProps } from "react";
 
 import { useModalStore } from "@/src/hooks/stores/useModalStore";
 import { useSettings } from "@/src/hooks/useSettings";
+import { hotkeys } from "@/src/services/hotkeys/hotkeys";
 import { SidebarSettings } from "@/src/services/settings/types";
 
 import ContextMenu, {
@@ -34,7 +35,7 @@ const SidebarContextMenu = ({ onClose, children, ...props }: Props) => {
 
   const menu = (
     <>
-      <MenuGroup label="Show in sidebar">
+      <MenuGroup label="Show in sidebar" isCollapsible>
         {PARTS.map(({ key, label }) => (
           <MenuCheckbox
             key={key}
@@ -51,7 +52,11 @@ const SidebarContextMenu = ({ onClose, children, ...props }: Props) => {
         ))}
       </MenuGroup>
       <MenuSeparator />
-      <MenuItem icon={SidebarSimpleIcon} onClick={onClose}>
+      <MenuItem
+        icon={SidebarSimpleIcon}
+        hotkey={hotkeys.backslash}
+        onClick={onClose}
+      >
         Close sidebar
       </MenuItem>
       <MenuItem
