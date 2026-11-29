@@ -20,6 +20,8 @@ export type Tip = {
   content: ReactNode;
   /** Left out while it doesn't apply, like a tip about a hidden card. */
   when?: (context: TipContext) => boolean;
+  /** Never offered in the notifications: it's found, not told. It still counts. */
+  isSecret?: boolean;
 };
 
 /** A key from the hotkeys list, as it's shown on this computer. */
@@ -185,5 +187,11 @@ export const tips: Tip[] = [
   {
     id: "searchPreferences",
     content: "Looking for a setting? Search for it at the top of preferences.",
+  },
+  {
+    id: "dizzyLogo",
+    content:
+      "Secret: you clicked the UpTab logo in About until it got dizzy. Poor thing 😵‍💫",
+    isSecret: true,
   },
 ];

@@ -120,7 +120,7 @@ export const useNotifications = (settings: Settings) => {
     () =>
       data &&
       getNextTip(
-        tips,
+        tips.filter(({ isSecret }) => !isSecret),
         { shown: data.tips, completed: data.tipsCompleted },
         {
           settings,

@@ -12,6 +12,7 @@ import {
 } from "@/src/services/updateCheck/updateCheck";
 import { delay } from "@/src/utils/delay";
 
+import SpinningLogo from "./SpinningLogo";
 import Button, { buttonVariants, inlineLinkStyles } from "../../../ui/Button";
 
 const CHANGELOG_URL = "https://uptab.vercel.app/changelog";
@@ -31,7 +32,6 @@ const AboutTab = () => {
   const [isChecking, setIsChecking] = useState(false);
   const [result, setResult] = useState<UpdateCheck>();
   const [isReady, setIsReady] = useState(false);
-  const [spins, setSpins] = useState(0);
   const { data: notes } = useReleaseNotes(true);
   const releaseDate = notes?.date ? parseISO(notes.date) : null;
 
@@ -104,13 +104,7 @@ const AboutTab = () => {
                 · 2023–now
               </p>
             </div>
-            <img
-              src="/icon-128.png"
-              alt=""
-              className="size-16 shrink-0 cursor-pointer rounded-2xl shadow-lg duration-700 ease-out select-none active:scale-90 motion-reduce:transition-none"
-              style={{ rotate: `${spins * 360}deg` }}
-              onClick={() => setSpins((count) => count + 1)}
-            />
+            <SpinningLogo />
           </div>
         </div>
 

@@ -24,7 +24,8 @@ export type TipId =
   | "themes"
   | "hideCards"
   | "searchPreferences"
-  | "viewTips";
+  | "viewTips"
+  | "dizzyLogo";
 
 const COMPLETED_KEY = "tipsCompleted";
 
