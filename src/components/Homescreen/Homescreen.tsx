@@ -7,10 +7,10 @@ import {
   useModalStore,
 } from "@/src/hooks/stores/useModalStore";
 import { useAccent } from "@/src/hooks/useAccent";
-import { useDebouncedValue } from "@/src/hooks/useDebouncedValue";
 import { useEasterEggs } from "@/src/hooks/useEasterEggs";
 import useKeyPress, { isEditableElement } from "@/src/hooks/useKeyPress";
 import { useNewThemes, useRecordKnownThemes } from "@/src/hooks/useKnownThemes";
+import { usePhotoTone } from "@/src/hooks/usePhotoTone";
 import { useRandomBackground } from "@/src/hooks/useRandomBackground/useRandomBackground";
 import { useSettings } from "@/src/hooks/useSettings";
 import { useTheme } from "@/src/hooks/useTheme";
@@ -48,12 +48,8 @@ const Homescreen = () => {
   );
   // An easter egg takes over the photo, and its credit.
   const bg = egg ? eggs[egg].background : activeBg;
-  const isDarkPhoto = (egg ? eggs[egg].background : bg)?.tone === "dark";
-  /*
-   * The text changes in one step, when the new photo is about half faded in.
-   * Fading it would pass through a blue-grey: the dark text is a navy.
-   */
-  const isWhiteText = useDebouncedValue(isDarkPhoto, 350);
+  // Unknown until the photo is picked: the widget waits, so its colours don't switch.
+  const { textColor } = usePhotoTone(bg?.tone);
   const showCredit = settings?.homescreen.showPhotoCredit && bg?.author;
 
   const isSidebarOpen = settings?.sidebar?.isOpen;
@@ -162,14 +158,12 @@ const Homescreen = () => {
               className={cn(
                 // Only the slide away fades: the colours change in one step.
                 "p-6 pb-16 pl-20 text-black transition-[translate,opacity] duration-500",
-                /*
-                 * Text on the photo in either theme, so the weather icon follows: dark on a light photo, white on a dark one.
-                 * @TODO release/2.6.0: prevent layout shift in here. isWhiteText seems to be loaded too late
-                 */
-                isWhiteText
+                // Text on the photo in either theme, so the weather icon follows: dark on a light photo, white on a dark one.
+                textColor === "light"
                   ? "[--color-black:oklch(96%_0.006_264)] [--widget-hover:rgb(0_0_0/0.35)] [&_img]:invert"
                   : "[--color-black:#020e2c] dark:[&_img]:invert-0",
                 isSidebarOpen && "pointer-events-none translate-x-40 opacity-0",
+                !textColor && "opacity-0",
               )}
             />
           )}
