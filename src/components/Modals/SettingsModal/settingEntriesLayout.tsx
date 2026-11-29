@@ -5,7 +5,6 @@ import {
   ImagesIcon,
   LinkIcon,
   SidebarSimpleIcon,
-  SlidersHorizontalIcon,
   ShuffleIcon,
 } from "@phosphor-icons/react";
 
@@ -98,19 +97,6 @@ export const layoutEntries: SettingEntry[] = [
     keywords: ["photos", "themes", "selector", "hotkey", "picker", "arrows"],
     icon: ImagesIcon,
     hotkey: hotkeys.b,
-  },
-  {
-    kind: "switch",
-    id: "homescreen.showPreferencesButton",
-    section: "homescreen",
-    ...field("homescreen", "showPreferencesButton"),
-    title: "Show preferences button",
-    toastTitle: "Preferences button",
-    description:
-      "A shortcut to these settings. It's also shown at the bottom of the sidebar.",
-    keywords: ["settings", "edit", "shortcut", "hotkey", "gear", "corner"],
-    icon: SlidersHorizontalIcon,
-    hotkey: hotkeys.p,
   },
   {
     kind: "segmented",

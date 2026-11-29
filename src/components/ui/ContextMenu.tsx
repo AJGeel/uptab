@@ -1,11 +1,17 @@
 import { ContextMenu as BaseMenu } from "@base-ui/react/context-menu";
-import { CaretDownIcon, CheckIcon, Icon } from "@phosphor-icons/react";
+import {
+  CaretDownIcon,
+  CheckIcon,
+  GearSixIcon,
+  Icon,
+} from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ComponentProps, ReactNode } from "react";
 
 import { useMenuSectionStore } from "@/src/hooks/stores/useMenuSectionStore";
+import { Modals, useModalStore } from "@/src/hooks/stores/useModalStore";
 import { isEditableElement } from "@/src/hooks/useKeyPress";
-import { hotkeyDescriptions } from "@/src/services/hotkeys/hotkeys";
+import { hotkeyDescriptions, hotkeys } from "@/src/services/hotkeys/hotkeys";
 import { Hotkeys } from "@/src/services/hotkeys/types";
 import { cn } from "@/src/utils";
 
@@ -19,13 +25,21 @@ type Props = Omit<ComponentProps<"div">, "onContextMenu"> & {
   menu: ReactNode;
   /** Gets what was right-clicked, before the menu shows. False: nothing to show. */
   onOpen?: (target: Element) => boolean | void;
+  /** "Edit preferences" at the bottom. Off where there are none, like the popup. */
+  withPreferences?: boolean;
 };
 
 /**
  * A right-click menu for the area it wraps. Inside another, only the innermost
  * opens. Text fields keep the browser's own menu, for pasting.
  */
-const ContextMenu = ({ menu, onOpen, children, ...props }: Props) => (
+const ContextMenu = ({
+  menu,
+  onOpen,
+  withPreferences = true,
+  children,
+  ...props
+}: Props) => (
   <BaseMenu.Root>
     <BaseMenu.Trigger
       {...props}
@@ -55,11 +69,31 @@ const ContextMenu = ({ menu, onOpen, children, ...props }: Props) => (
       <BaseMenu.Positioner className="z-50">
         <BaseMenu.Popup className="min-w-52 rounded-xl border bg-surface/95 p-1 text-black shadow-lg outline-hidden backdrop-blur-lg backdrop-brightness-190 backdrop-saturate-150 transition-opacity duration-150 ease-out data-ending-style:opacity-0 data-starting-style:opacity-0">
           {menu}
+          {withPreferences && <PreferencesItem />}
         </BaseMenu.Popup>
       </BaseMenu.Positioner>
     </BaseMenu.Portal>
   </BaseMenu.Root>
 );
+
+/**
+ * Always last, in every menu: does what P does. It joins the menu's last
+ * group, of general items like the sidebar or more preferences, so menus end
+ * with one.
+ */
+const PreferencesItem = () => {
+  const setActiveModal = useModalStore((state) => state.setActiveModal);
+
+  return (
+    <MenuItem
+      icon={GearSixIcon}
+      hotkey={hotkeys.p}
+      onClick={() => setActiveModal(Modals.settings)}
+    >
+      Edit preferences
+    </MenuItem>
+  );
+};
 
 const labelClass = "px-3 pt-1.5 pb-1 text-xs font-medium text-gray-500";
 
@@ -178,7 +212,8 @@ export const MenuSeparator = () => (
 
 /** The key that does the same from anywhere, at the end of an item. */
 export const MenuHotkey = ({ hotkey }: { hotkey: Hotkeys }) => (
-  <span className="ml-auto pl-4">
+  // Cancels the key's own side margin, so it ends where the item's contents do.
+  <span className="-mr-0.5 ml-auto pl-4">
     <Kbd hint={false}>{hotkeyDescriptions[hotkey].keyDisplay}</Kbd>
   </span>
 );
@@ -225,7 +260,7 @@ export const MenuCheckbox = ({
   </BaseMenu.CheckboxItem>
 );
 
-type Option<T> = { value: T; label: string; icon?: ReactNode };
+export type Option<T> = { value: T; label: string; icon?: ReactNode };
 
 /** One of a few choices, under a heading. Stays open when one is picked. */
 export const MenuRadio = <T,>({
@@ -256,38 +291,6 @@ export const MenuRadio = <T,>({
         {option.label}
       </BaseMenu.RadioItem>
     ))}
-  </BaseMenu.RadioGroup>
-);
-
-/** A few short choices, side by side on one line, after its label. */
-export const MenuToggle = <T,>({
-  label,
-  value,
-  options,
-  onValueChange,
-}: {
-  label: string;
-  value: T;
-  options: Option<T>[];
-  onValueChange: (value: T) => void;
-}) => (
-  <BaseMenu.RadioGroup
-    value={value}
-    onValueChange={onValueChange}
-    className="flex items-center justify-between gap-4 py-1 pr-1 pl-3 text-sm"
-  >
-    {label}
-    <span className="flex rounded-lg bg-black/5 p-0.5">
-      {options.map((option) => (
-        <BaseMenu.RadioItem
-          key={String(option.value)}
-          value={option.value}
-          className="cursor-pointer rounded-md px-2.5 py-1 text-xs outline-hidden select-none data-checked:bg-surface data-checked:font-medium data-checked:shadow-xs data-highlighted:text-sky-800 dark:data-highlighted:text-sky-300"
-        >
-          {option.label}
-        </BaseMenu.RadioItem>
-      ))}
-    </span>
   </BaseMenu.RadioGroup>
 );
 

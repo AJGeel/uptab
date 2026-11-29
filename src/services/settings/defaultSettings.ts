@@ -17,7 +17,6 @@ export const defaultSettings: Settings = {
     showInfoWidget: true,
     showPhotoCredit: true,
     showBackgroundsButton: true,
-    showPreferencesButton: true,
   },
   backgrounds: {
     themes: [],

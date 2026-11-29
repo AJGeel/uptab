@@ -21,10 +21,10 @@ import ContextMenu, {
   MenuGroup,
   MenuItem,
   MenuSeparator,
-  MenuToggle,
 } from "../../ui/ContextMenu";
 import MenuStepper from "../../ui/MenuStepper";
 import MenuSwatches from "../../ui/MenuSwatches";
+import MenuToggle from "../../ui/MenuToggle";
 
 const THEME_OPTIONS = THEMES.map(({ id, label }) => ({ value: id, label }));
 
@@ -40,7 +40,6 @@ const PARTS: { key: keyof HomescreenSettings; label: string }[] = [
   { key: "showInfoWidget", label: "Weather & date" },
   { key: "showPhotoCredit", label: "Photo credit" },
   { key: "showBackgroundsButton", label: "Backgrounds button" },
-  { key: "showPreferencesButton", label: "Preferences button" },
 ];
 
 type Props = Omit<ComponentProps<"div">, "onContextMenu"> & {

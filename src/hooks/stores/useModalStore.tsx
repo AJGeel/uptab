@@ -16,12 +16,7 @@ export type Modals = (typeof Modals)[keyof typeof Modals];
 
 /** Something in the settings modal to focus when it opens, instead of the first field. */
 export type SettingsFocus =
-  | "calendar"
-  | "citySearch"
-  | "disableFun"
-  | "errorReports"
-  | "preferencesButton"
-  | "updateNews";
+  "calendar" | "citySearch" | "disableFun" | "errorReports" | "updateNews";
 
 export type SettingsSection =
   | "sidebar"

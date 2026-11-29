@@ -20,8 +20,6 @@ export type HomescreenSettings = {
   showPhotoCredit: boolean;
   /** The button that opens the backgrounds picker, next to the arrows. */
   showBackgroundsButton: boolean;
-  /** A shortcut to the preferences, in the bottom right corner. */
-  showPreferencesButton: boolean;
 };
 
 export type TemperatureUnit = "celsius" | "fahrenheit";

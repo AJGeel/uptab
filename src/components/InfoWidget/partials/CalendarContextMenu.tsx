@@ -17,8 +17,8 @@ import ContextMenu, {
   MenuGroup,
   MenuItem,
   MenuSeparator,
-  MenuToggle,
 } from "../../ui/ContextMenu";
+import MenuToggle from "../../ui/MenuToggle";
 
 const TIME_FORMATS: { value: TimeFormat; label: string }[] = [
   { value: "24h", label: "24-hour" },

@@ -31,7 +31,6 @@ const FOCUSED_SETTING_ROWS: Partial<Record<SettingsFocus, string>> = {
   calendar: "calendar.connection",
   disableFun: "appearance.disableFun",
   errorReports: "privacy.errorReporting",
-  preferencesButton: "homescreen.showPreferencesButton",
   updateNews: "sidebar.showUpdates",
 };
 

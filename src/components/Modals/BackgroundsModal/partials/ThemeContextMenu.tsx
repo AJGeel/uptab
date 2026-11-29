@@ -52,13 +52,11 @@ const ThemeContextMenu = ({
           </MenuItem>
         )}
       </MenuGroup>
+      <MenuSeparator />
       {!isAll && (
-        <>
-          <MenuSeparator />
-          <MenuItem icon={ImagesIcon} onClick={onAll}>
-            All backgrounds
-          </MenuItem>
-        </>
+        <MenuItem icon={ImagesIcon} onClick={onAll}>
+          All backgrounds
+        </MenuItem>
       )}
     </>
   );

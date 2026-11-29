@@ -106,6 +106,7 @@ const BookmarksContextMenu = ({
     <ContextMenu
       {...props}
       menu={menu}
+      withPreferences={canHide}
       onOpen={(element) => {
         const id = element
           .closest("[data-bookmark-id]")

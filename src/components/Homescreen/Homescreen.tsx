@@ -265,29 +265,6 @@ const Homescreen = () => {
                   ))}
               </div>
             </div>
-            {settings?.homescreen.showPreferencesButton && (
-              <div className="absolute right-0 bottom-0 p-2">
-                <div
-                  inert={isSidebarOpen}
-                  data-setting="homescreen.showPreferencesButton"
-                  className={cn(
-                    "rounded-2xl p-1 text-white duration-500 text-shadow-md text-shadow-scrim/20 focus-within:bg-scrim/30 hover:bg-scrim/30",
-                    isSidebarOpen &&
-                      "pointer-events-none translate-x-40 opacity-0",
-                  )}
-                >
-                  <BarButton
-                    tooltip="Edit preferences (P)"
-                    className="flex items-center gap-2 px-3 text-shadow-md text-shadow-scrim/20 active:scale-95"
-                    onClick={() =>
-                      openSettingsSection("homescreen", "preferencesButton")
-                    }
-                  >
-                    Edit preferences
-                  </BarButton>
-                </div>
-              </div>
-            )}
           </Background>
         </PhotoContextMenu>
       </div>
