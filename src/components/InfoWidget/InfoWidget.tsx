@@ -12,6 +12,7 @@ import { delay } from "@/src/utils/delay";
 
 import { pickLoadingMessage } from "./loadingMessages";
 import CalendarWidget from "./partials/CalendarWidget";
+import WeatherContextMenu from "./partials/WeatherContextMenu";
 import WeatherWidget from "./partials/WeatherWidget";
 import { widgetHover, widgetPress } from "./partials/widgetHover";
 import Button, { buttonVariants } from "../ui/Button";
@@ -53,6 +54,7 @@ const InfoWidget = ({ className, inert, isSidebar, settingId }: Props) => {
     status: liveStatus,
     data: { weatherData, locationData },
     retryWeather,
+    requestLocationAccess,
   } = useLocationAndWeather();
   const [isRetrying, setIsRetrying] = useState(false);
   // A retry can be over in a blink, so it shows as loading for long enough to notice.
@@ -69,7 +71,15 @@ const InfoWidget = ({ className, inert, isSidebar, settingId }: Props) => {
   );
 
   return (
-    <div className={className} inert={inert} data-setting={settingId}>
+    <WeatherContextMenu
+      className={className}
+      inert={inert}
+      data-setting={settingId}
+      status={status}
+      isSidebar={isSidebar}
+      onRetry={retry}
+      onRequestLocation={requestLocationAccess}
+    >
       {/* As tall as the weather itself, so the other states don't shift what's below. */}
       <div className="flex min-h-11 items-center">
         <AnimatePresence mode="wait" initial={false}>
@@ -131,7 +141,7 @@ const InfoWidget = ({ className, inert, isSidebar, settingId }: Props) => {
           )}
         </AnimatePresence>
       </div>
-    </div>
+    </WeatherContextMenu>
   );
 };
 

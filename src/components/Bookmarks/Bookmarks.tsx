@@ -27,6 +27,7 @@ import {
 import { cn } from "@/src/utils";
 
 import BookmarkItem from "./partials/BookmarkItem";
+import BookmarksContextMenu from "./partials/BookmarksContextMenu";
 import CommandList from "./partials/CommandList";
 import EditBookmarkModal from "./partials/EditBookmarkModal";
 import NoMatches from "./partials/NoMatches";
@@ -107,6 +108,13 @@ const Bookmarks = ({ displayMode = "NewTab" }: BookmarksProps) => {
   );
 
   const addToShortlinks = useAddToShortlinks();
+  const addBookmarkToShortlinks = async (
+    bookmark: BookmarksApi.BookmarkTreeNode,
+  ) => {
+    if (bookmark.url) {
+      await addToShortlinks({ title: bookmark.title, url: bookmark.url });
+    }
+  };
 
   if (isError) {
     return <p>Couldn&apos;t load your bookmarks.</p>;
@@ -155,12 +163,20 @@ const Bookmarks = ({ displayMode = "NewTab" }: BookmarksProps) => {
     !(isVisitSort(sortBy) && isLoadingVisits);
 
   return (
-    <div
+    <BookmarksContextMenu
       data-setting="sidebar.showBookmarks"
       className={cn(
         "relative mt-10 w-full overflow-hidden rounded-2xl border bg-surface first:mt-0",
         displayMode === "Popup" && "shrink-0 shadow-lg shadow-sky-800/30",
       )}
+      bookmarks={entries}
+      isShortlink={(bookmark) =>
+        !!shortlinks?.some((shortlink) => shortlink.url === bookmark.url)
+      }
+      onEdit={setBookmarkToEdit}
+      onDelete={(bookmark) => deleteMutation.mutate(bookmark.id)}
+      onAddToShortlinks={addBookmarkToShortlinks}
+      canHide={displayMode === "NewTab"}
     >
       <div className="relative flex items-stretch border-b">
         <SearchBookmarks
@@ -243,14 +259,7 @@ const Bookmarks = ({ displayMode = "NewTab" }: BookmarksProps) => {
                   handleAddToShortlink={
                     isAlreadyShortlink
                       ? undefined
-                      : async () => {
-                          if (bookmark.url) {
-                            await addToShortlinks({
-                              title: bookmark.title,
-                              url: bookmark.url,
-                            });
-                          }
-                        }
+                      : () => addBookmarkToShortlinks(bookmark)
                   }
                 />
               );
@@ -284,7 +293,7 @@ const Bookmarks = ({ displayMode = "NewTab" }: BookmarksProps) => {
           setBookmarkToEdit(undefined);
         }}
       />
-    </div>
+    </BookmarksContextMenu>
   );
 };
 

@@ -10,6 +10,7 @@ import { cn } from "@/src/utils";
 import { getForecastMood, pickCloseLabel } from "./closeLabel";
 import DailySummaries from "./DailySummaries";
 import { DailySummary } from "./forecastChartData";
+import ForecastContextMenu from "./ForecastContextMenu";
 import ForecastLayout from "./ForecastLayout";
 import { loadForecastChart } from "./loadForecastChart";
 import AnimatedHeight from "../../ui/AnimatedHeight";
@@ -128,31 +129,33 @@ const WeatherForecastModal = () => {
         </div>
       }
     >
-      {isError && (
-        <Placeholder days={days}>
-          <p className="text-sm text-red-500">
-            Couldn&apos;t fetch the weather. Check your connection?
-          </p>
-        </Placeholder>
-      )}
+      <ForecastContextMenu settingIds={FORECAST_SETTING_IDS}>
+        {isError && (
+          <Placeholder days={days}>
+            <p className="text-sm text-red-500">
+              Couldn&apos;t fetch the weather. Check your connection?
+            </p>
+          </Placeholder>
+        )}
 
-      {!isError && isPending && (
-        <Placeholder days={days}>
-          <Spinner className="size-8" />
-        </Placeholder>
-      )}
+        {!isError && isPending && (
+          <Placeholder days={days}>
+            <Spinner className="size-8" />
+          </Placeholder>
+        )}
 
-      {!isError && !isPending && weatherData && (
-        <Suspense
-          fallback={
-            <Placeholder days={days}>
-              <Spinner className="size-8" />
-            </Placeholder>
-          }
-        >
-          <ForecastChart hourly={weatherData.hourly} />
-        </Suspense>
-      )}
+        {!isError && !isPending && weatherData && (
+          <Suspense
+            fallback={
+              <Placeholder days={days}>
+                <Spinner className="size-8" />
+              </Placeholder>
+            }
+          >
+            <ForecastChart hourly={weatherData.hourly} />
+          </Suspense>
+        )}
+      </ForecastContextMenu>
     </Modal>
   );
 };

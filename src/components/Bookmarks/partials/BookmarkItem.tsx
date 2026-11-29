@@ -51,6 +51,7 @@ const BookmarkItem = ({
   return (
     <a
       id={id}
+      data-bookmark-id={item.id}
       onPointerEnter={addTooltips}
       onFocus={addTooltips}
       role="option"

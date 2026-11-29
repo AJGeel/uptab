@@ -13,6 +13,7 @@ import { getEventLine } from "@/src/services/calendar/eventLine";
 import { cn, formatToday } from "@/src/utils";
 
 import CalendarAgenda from "./CalendarAgenda";
+import CalendarContextMenu from "./CalendarContextMenu";
 import CalendarLine from "./CalendarLine";
 import { widgetHover, widgetPress } from "./widgetHover";
 import Tooltip from "../../ui/Tooltip";
@@ -81,12 +82,16 @@ const CalendarWidget = ({ isSidebar }: Props) => {
     : isShownHere !== false;
 
   return (
-    <div
+    <CalendarContextMenu
       className={cn(
         "group relative flex max-w-72 min-w-0 flex-col",
         widgetHover,
         widgetPress,
       )}
+      status={status}
+      isSidebar={isSidebar}
+      onOpenAgenda={() => setIsOpen(true)}
+      onRefresh={() => void refetch()}
     >
       {/* The whole date connects, also when the prompt itself is hidden. */}
       {isPrompt && (
@@ -154,7 +159,7 @@ const CalendarWidget = ({ isSidebar }: Props) => {
           showJoin={showJoin}
         />
       )}
-    </div>
+    </CalendarContextMenu>
   );
 };
 

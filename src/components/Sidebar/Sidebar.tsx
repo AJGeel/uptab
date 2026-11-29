@@ -7,6 +7,7 @@ import { useNotificationData } from "@/src/hooks/useNotification";
 import { useSettings } from "@/src/hooks/useSettings";
 import { cn } from "@/src/utils";
 
+import SidebarContextMenu from "./partials/SidebarContextMenu";
 import { SidebarExpandButton } from "./partials/SidebarExpandButton";
 import Bookmarks from "../Bookmarks/Bookmarks";
 import InfoWidget from "../InfoWidget/InfoWidget";
@@ -95,12 +96,13 @@ const Sidebar = ({ isExpanded, setIsExpanded }: Props) => {
         setIsExpanded={setIsExpanded}
       />
       {/* Off-screen while collapsed, so it's skipped by the keyboard and screen readers. */}
-      <div
+      <SidebarContextMenu
         inert={!isExpanded}
         className={cn(
           "flex h-full flex-col overflow-y-auto p-6 transition-opacity duration-200",
           !isReady && "opacity-0",
         )}
+        onClose={() => setIsExpanded(false)}
       >
         {isReady && (
           <>
@@ -137,7 +139,7 @@ const Sidebar = ({ isExpanded, setIsExpanded }: Props) => {
             </>
           )}
         </div>
-      </div>
+      </SidebarContextMenu>
     </div>
   );
 };
