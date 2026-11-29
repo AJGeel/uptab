@@ -1,7 +1,11 @@
 import {
   BookmarkSimpleIcon,
+  CalendarCheckIcon,
   CameraIcon,
+  ChatCircleDotsIcon,
+  CloudSunIcon,
   ColumnsIcon,
+  GlobeIcon,
   ImagesIcon,
   LinkIcon,
   SidebarSimpleIcon,
@@ -13,6 +17,13 @@ import { hotkeys } from "@/src/services/hotkeys/hotkeys";
 
 import { asString, field, SettingEntry } from "./settingsTypes";
 
+/** Group headings, shared by the sidebar and the homescreen. */
+const WIDGETS = "Weather, date & calendar";
+const SHORTLINKS = "Shortlinks";
+const BOOKMARKS = "Bookmarks";
+const PHOTO = "Photo";
+
+/** What shows where: the sidebar, then the homescreen. Then the photos. */
 export const layoutEntries: SettingEntry[] = [
   {
     kind: "switch",
@@ -27,8 +38,45 @@ export const layoutEntries: SettingEntry[] = [
   },
   {
     kind: "switch",
+    id: "sidebar.showFeedbackPrompt",
+    section: "sidebar",
+    ...field("sidebar", "showFeedbackPrompt"),
+    title: "Feedback link",
+    description: "A little nudge to tell the maker what you think.",
+    keywords: ["prompt", "review", "rate", "bottom"],
+    icon: ChatCircleDotsIcon,
+  },
+  {
+    kind: "switch",
+    id: "sidebar.showInfoWidget",
+    section: "sidebar",
+    group: WIDGETS,
+    ...field("sidebar", "showInfoWidget"),
+    title: "Weather & date",
+    toastTitle: "Weather in sidebar",
+    description: "A peek outside, and the date.",
+    keywords: ["forecast", "calendar", "widget", "hide", "weather", "date"],
+    icon: CloudSunIcon,
+  },
+  {
+    kind: "switch",
+    id: "calendar.showInSidebar",
+    section: "sidebar",
+    group: WIDGETS,
+    ...field("calendar", "showInSidebar"),
+    visibleWhen: "connected",
+    title: "Next event",
+    toastTitle: "Calendar in sidebar",
+    description: "Your next event, under the date.",
+    isDisabled: (settings) => !settings.sidebar.showInfoWidget,
+    keywords: ["events", "agenda", "widget", "date", "next"],
+    icon: CalendarCheckIcon,
+  },
+  {
+    kind: "switch",
     id: "sidebar.showShortlinks",
     section: "sidebar",
+    group: SHORTLINKS,
     ...field("sidebar", "showShortlinks"),
     title: "Shortlinks",
     description: "Your favourite places, one click away.",
@@ -39,6 +87,7 @@ export const layoutEntries: SettingEntry[] = [
     kind: "segmented",
     id: "sidebar.shortlinkColumns",
     section: "sidebar",
+    group: SHORTLINKS,
     ...asString(field("sidebar", "shortlinkColumns"), (value) =>
       value === "1" ? 1 : value === "3" ? 3 : 2,
     ),
@@ -70,6 +119,7 @@ export const layoutEntries: SettingEntry[] = [
     kind: "switch",
     id: "sidebar.showBookmarks",
     section: "sidebar",
+    group: BOOKMARKS,
     ...field("sidebar", "showBookmarks"),
     title: "Bookmarks",
     description: "Your browser's bookmarks, searchable from the sidebar.",
@@ -77,9 +127,58 @@ export const layoutEntries: SettingEntry[] = [
     icon: BookmarkSimpleIcon,
   },
   {
+    kind: "custom",
+    id: "search.engine",
+    section: "sidebar",
+    group: BOOKMARKS,
+    content: "searchEngine",
+    title: "Web search",
+    toastTitle: "Search",
+    description:
+      "Where Enter searches when no bookmark matches what you typed.",
+    keywords: [
+      "engine",
+      "google",
+      "duckduckgo",
+      "ecosia",
+      "find",
+      "web",
+      "browser",
+    ],
+    icon: GlobeIcon,
+    isDisabled: (settings) => !settings.sidebar.showBookmarks,
+  },
+  {
+    kind: "switch",
+    id: "homescreen.showInfoWidget",
+    section: "homescreen",
+    group: WIDGETS,
+    ...field("homescreen", "showInfoWidget"),
+    title: "Weather & date",
+    toastTitle: "Weather on homescreen",
+    description: "Weather and the date, floating over your photo.",
+    keywords: ["forecast", "calendar", "widget", "hide", "weather", "date"],
+    icon: CloudSunIcon,
+  },
+  {
+    kind: "switch",
+    id: "calendar.showOnHomescreen",
+    section: "homescreen",
+    group: WIDGETS,
+    ...field("calendar", "showOnHomescreen"),
+    visibleWhen: "connected",
+    title: "Next event",
+    toastTitle: "Calendar on homescreen",
+    description: "Your next event, under the date.",
+    isDisabled: (settings) => !settings.homescreen.showInfoWidget,
+    keywords: ["events", "agenda", "widget", "date", "next", "background"],
+    icon: CalendarCheckIcon,
+  },
+  {
     kind: "switch",
     id: "homescreen.showPhotoCredit",
     section: "homescreen",
+    group: PHOTO,
     ...field("homescreen", "showPhotoCredit"),
     title: "Photo credit",
     description: "Gives the photographer a well-deserved shout-out.",
@@ -90,6 +189,7 @@ export const layoutEntries: SettingEntry[] = [
     kind: "switch",
     id: "homescreen.showBackgroundsButton",
     section: "homescreen",
+    group: PHOTO,
     ...field("homescreen", "showBackgroundsButton"),
     title: "Show backgrounds button",
     toastTitle: "Backgrounds button",

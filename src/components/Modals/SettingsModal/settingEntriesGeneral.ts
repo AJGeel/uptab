@@ -5,12 +5,10 @@ import {
   ConfettiIcon,
   ClockIcon,
   CloudSunIcon,
-  HouseIcon,
   InfoIcon,
   LightbulbIcon,
   MegaphoneIcon,
   PaletteIcon,
-  SidebarSimpleIcon,
   BugBeetleIcon,
   ThermometerIcon,
   ThermometerSimpleIcon,
@@ -29,6 +27,10 @@ import { MAX_EXTRA_FORECAST_DAYS } from "@/src/services/weather/constants";
 
 import { asString, field, SettingEntry } from "./settingsTypes";
 
+/** Groups in Weather & date. */
+const UNITS = "Units";
+const FORECAST = "Forecast";
+
 /** The notifications in the top right corner, and what's behind them. */
 export const UPDATES_AND_TIPS = "Updates & tips";
 
@@ -44,31 +46,10 @@ export const generalEntries: SettingEntry[] = [
     icon: CloudSunIcon,
   },
   {
-    kind: "switch",
-    id: "homescreen.showInfoWidget",
-    section: "weather",
-    ...field("homescreen", "showInfoWidget"),
-    title: "Show on homescreen",
-    toastTitle: "Weather on homescreen",
-    description: "Weather and the date, floating over your photo.",
-    keywords: ["forecast", "calendar", "widget", "hide", "weather", "date"],
-    icon: HouseIcon,
-  },
-  {
-    kind: "switch",
-    id: "sidebar.showInfoWidget",
-    section: "weather",
-    ...field("sidebar", "showInfoWidget"),
-    title: "Show in sidebar",
-    toastTitle: "Weather in sidebar",
-    description: "A peek outside, right in your sidebar.",
-    keywords: ["forecast", "calendar", "widget", "hide", "weather", "date"],
-    icon: SidebarSimpleIcon,
-  },
-  {
     kind: "segmented",
     id: "weather.temperature",
     section: "weather",
+    group: UNITS,
     ...asString(field("units", "temperature"), (value) =>
       value === "fahrenheit" ? "fahrenheit" : "celsius",
     ),
@@ -82,19 +63,10 @@ export const generalEntries: SettingEntry[] = [
     ],
   },
   {
-    kind: "switch",
-    id: "weather.showFeelsLike",
-    section: "weather",
-    ...field("forecast", "showFeelsLike"),
-    title: "Feels like",
-    description: "Adds what it feels like to the forecast's hover card.",
-    keywords: ["apparent", "temperature", "forecast", "tooltip", "chill"],
-    icon: ThermometerSimpleIcon,
-  },
-  {
     kind: "segmented",
     id: "weather.wind",
     section: "weather",
+    group: UNITS,
     ...asString(field("units", "wind"), (value) =>
       value === "mph" ? "mph" : "kmh",
     ),
@@ -111,6 +83,7 @@ export const generalEntries: SettingEntry[] = [
     kind: "segmented",
     id: "time.timeFormat",
     section: "weather",
+    group: UNITS,
     ...asString(field("dateTime", "timeFormat"), (value) =>
       value === "12h" ? "12h" : "24h",
     ),
@@ -127,6 +100,7 @@ export const generalEntries: SettingEntry[] = [
     kind: "segmented",
     id: "time.forecastDays",
     section: "weather",
+    group: FORECAST,
     ...asString(field("dateTime", "forecastDays"), Number),
     title: "Show days ahead",
     toastTitle: "Days ahead",
@@ -141,6 +115,17 @@ export const generalEntries: SettingEntry[] = [
         label: String(index + 1),
       }),
     ),
+  },
+  {
+    kind: "switch",
+    id: "weather.showFeelsLike",
+    section: "weather",
+    group: FORECAST,
+    ...field("forecast", "showFeelsLike"),
+    title: "Feels like",
+    description: "Adds what it feels like to the forecast's hover card.",
+    keywords: ["apparent", "temperature", "forecast", "tooltip", "chill"],
+    icon: ThermometerSimpleIcon,
   },
   {
     kind: "segmented",

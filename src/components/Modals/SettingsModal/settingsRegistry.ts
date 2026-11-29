@@ -30,14 +30,28 @@ export const sections: Section[] = [
     id: "sidebar",
     label: "Sidebar",
     icon: SidebarSimpleIcon,
-    reset: (settings) => ({
-      ...settings,
-      // The weather & date widget is switched in its own section.
-      sidebar: {
-        ...defaultSettings.sidebar,
-        showInfoWidget: settings.sidebar.showInfoWidget,
-      },
-    }),
+    // Only what's on this page: the rest of the sidebar group is under Look & feel.
+    reset: (settings) => {
+      const { sidebar, calendar, search } = defaultSettings;
+
+      return {
+        ...settings,
+        sidebar: {
+          ...settings.sidebar,
+          isOpen: sidebar.isOpen,
+          showFeedbackPrompt: sidebar.showFeedbackPrompt,
+          showInfoWidget: sidebar.showInfoWidget,
+          showShortlinks: sidebar.showShortlinks,
+          shortlinkColumns: sidebar.shortlinkColumns,
+          showBookmarks: sidebar.showBookmarks,
+        },
+        calendar: {
+          ...settings.calendar,
+          showInSidebar: calendar.showInSidebar,
+        },
+        search,
+      };
+    },
   },
   {
     id: "homescreen",
@@ -45,9 +59,10 @@ export const sections: Section[] = [
     icon: HouseIcon,
     reset: (settings) => ({
       ...settings,
-      homescreen: {
-        ...defaultSettings.homescreen,
-        showInfoWidget: settings.homescreen.showInfoWidget,
+      homescreen: defaultSettings.homescreen,
+      calendar: {
+        ...settings.calendar,
+        showOnHomescreen: defaultSettings.calendar.showOnHomescreen,
       },
     }),
   },
@@ -69,14 +84,6 @@ export const sections: Section[] = [
       ...settings,
       units: defaultSettings.units,
       forecast: defaultSettings.forecast,
-      sidebar: {
-        ...settings.sidebar,
-        showInfoWidget: defaultSettings.sidebar.showInfoWidget,
-      },
-      homescreen: {
-        ...settings.homescreen,
-        showInfoWidget: defaultSettings.homescreen.showInfoWidget,
-      },
       dateTime: {
         ...settings.dateTime,
         timeFormat: defaultSettings.dateTime.timeFormat,
@@ -97,7 +104,6 @@ export const sections: Section[] = [
         showUpdates: defaultSettings.sidebar.showUpdates,
         showTips: defaultSettings.sidebar.showTips,
         feedbackFrequency: defaultSettings.sidebar.feedbackFrequency,
-        showFeedbackPrompt: defaultSettings.sidebar.showFeedbackPrompt,
       },
     }),
   },

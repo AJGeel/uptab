@@ -1,8 +1,6 @@
 import {
   CalendarDotsIcon,
   CalendarPlusIcon,
-  HouseIcon,
-  SidebarSimpleIcon,
   VideoCameraIcon,
 } from "@phosphor-icons/react";
 
@@ -51,31 +49,5 @@ export const calendarEntries: SettingEntry[] = [
     description: "Show Join for Meet, Zoom and Teams links.",
     keywords: ["meeting", "video", "call", "meet", "zoom", "teams", "link"],
     icon: VideoCameraIcon,
-  },
-  {
-    kind: "switch",
-    id: "calendar.showOnHomescreen",
-    section: "calendar",
-    ...field("calendar", "showOnHomescreen"),
-    visibleWhen: "connected",
-    title: "Show on homescreen",
-    toastTitle: "Calendar on homescreen",
-    description: "Next event under the date on the homescreen.",
-    isDisabled: (settings) => !settings.homescreen.showInfoWidget,
-    keywords: ["events", "agenda", "widget", "date", "next", "background"],
-    icon: HouseIcon,
-  },
-  {
-    kind: "switch",
-    id: "calendar.showInSidebar",
-    section: "calendar",
-    ...field("calendar", "showInSidebar"),
-    visibleWhen: "connected",
-    title: "Show in sidebar",
-    toastTitle: "Calendar in sidebar",
-    description: "Next event under the date in the sidebar.",
-    isDisabled: (settings) => !settings.sidebar.showInfoWidget,
-    keywords: ["events", "agenda", "widget", "date", "next"],
-    icon: SidebarSimpleIcon,
   },
 ];
