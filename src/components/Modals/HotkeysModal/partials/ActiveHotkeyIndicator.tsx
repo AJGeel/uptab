@@ -31,6 +31,11 @@ export const ActiveHotkeyIndicator = () => {
         return;
       }
 
+      // Undo is ⌘Z or Ctrl+Z: Z alone does nothing.
+      if (event.key === hotkeys.undo && !(event.metaKey || event.ctrlKey)) {
+        return;
+      }
+
       if (Object.values(hotkeys).includes(event.key as Hotkeys)) {
         setPressedKey(event.key as Hotkeys);
         setAnimationKey((key) => key + 1);

@@ -95,7 +95,10 @@ const LocationTab = () => {
             icon={<CrosshairIcon className="size-4 shrink-0" />}
             isActive={location.active === "gps"}
             onSelect={() =>
-              setLocationSettings(setActiveLocation(location, "gps"))
+              setLocationSettings(
+                setActiveLocation(location, "gps"),
+                "Location: Current",
+              )
             }
           />
         )}
@@ -106,17 +109,26 @@ const LocationTab = () => {
             label={label}
             isActive={location.active === id}
             onSelect={() =>
-              setLocationSettings(setActiveLocation(location, id))
+              setLocationSettings(
+                setActiveLocation(location, id),
+                `Location: ${label}`,
+              )
             }
             onDelete={() =>
-              setLocationSettings(removeSavedLocation(location, id))
+              setLocationSettings(
+                removeSavedLocation(location, id),
+                `${label} removed`,
+              )
             }
           />
         ))}
       </div>
 
       <div className="px-3 pb-3">
-        <AddLocation location={location} onChange={setLocationSettings} />
+        <AddLocation
+          location={location}
+          onChange={(next) => setLocationSettings(next, "Location added")}
+        />
       </div>
     </div>
   );

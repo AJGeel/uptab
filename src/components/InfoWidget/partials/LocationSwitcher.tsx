@@ -48,7 +48,10 @@ const LocationSwitcher = ({ area }: Props) => {
         onClick: () => openSettingsSection("location", "citySearch"),
       }}
       onValueChange={(value) =>
-        setLocationSettings(setActiveLocation(location, value))
+        setLocationSettings(
+          setActiveLocation(location, value),
+          `Location: ${location.saved.find(({ id }) => id === value)?.label ?? "Current"}`,
+        )
       }
     />
   );

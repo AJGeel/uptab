@@ -28,7 +28,9 @@ import {
 import { Modals, useModalStore } from "@/src/hooks/stores/useModalStore";
 import { useShortlinkStore } from "@/src/hooks/stores/useShortlinkStore";
 import { useSettings } from "@/src/hooks/useSettings";
+import { useShortlinkToast } from "@/src/hooks/useShortlinkToast";
 import { reorderShortlinks } from "@/src/services/shortlinks/reorderShortlinks";
+import { withSwapped } from "@/src/services/shortlinks/restoreShortlinks";
 import { Shortlink as ShortlinkType } from "@/src/services/shortlinks/types";
 import { cn } from "@/src/utils";
 
@@ -55,6 +57,7 @@ const Shortlinks = () => {
   const { isPending, isError, data } = useShortlinks();
   const { data: settings } = useSettings();
   const reorderMutation = useMutation({ mutationFn: reorderShortlinks });
+  const shortlinkToast = useShortlinkToast();
 
   const setActiveModal = useModalStore((state) => state.setActiveModal);
   const setSelectedShortlink = useShortlinkStore((state) => state.setSelected);
@@ -127,6 +130,9 @@ const Shortlinks = () => {
     );
 
     await reorderMutation.mutateAsync(updatedItems);
+
+    const [a, b] = [String(active.id), String(over.id)];
+    shortlinkToast("Links swapped", (list) => withSwapped(list, a, b));
   };
 
   if (isPending) {

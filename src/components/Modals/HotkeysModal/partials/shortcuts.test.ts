@@ -12,6 +12,7 @@ describe("filterShortcuts", () => {
     expect(filterShortcuts("").map((group) => group.title)).toEqual([
       "Photos",
       "Open",
+      "Changes",
     ]);
     expect(labels("")).toContain("Preferences");
   });

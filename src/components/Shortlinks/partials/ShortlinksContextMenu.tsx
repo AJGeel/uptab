@@ -16,6 +16,7 @@ import { Shortlink } from "@/src/services/shortlinks";
 import { safeHref } from "@/src/utils";
 
 import ColumnBlocks from "../../ui/ColumnBlocks";
+import { toast } from "../../ui/toast";
 
 const COLUMNS = [
   { value: 1, label: "One column" },
@@ -91,7 +92,10 @@ const ShortlinksContextMenu = ({ shortlinks, children, ...props }: Props) => {
                 </ContextMenu.Item>
                 <ContextMenu.Item
                   className={itemClass}
-                  onClick={() => void navigator.clipboard.writeText(target.url)}
+                  onClick={async () => {
+                    await navigator.clipboard.writeText(target.url);
+                    toast("Link copied");
+                  }}
                 >
                   <CopyIcon className="size-4" />
                   Copy link
@@ -104,10 +108,13 @@ const ShortlinksContextMenu = ({ shortlinks, children, ...props }: Props) => {
               value={settings?.sidebar.shortlinkColumns ?? 2}
               onValueChange={(value: 1 | 2 | 3) => {
                 if (settings) {
-                  void updateSettings({
-                    ...settings,
-                    sidebar: { ...settings.sidebar, shortlinkColumns: value },
-                  });
+                  void updateSettings(
+                    {
+                      ...settings,
+                      sidebar: { ...settings.sidebar, shortlinkColumns: value },
+                    },
+                    `Shortlinks: ${COLUMNS[value - 1].label}`,
+                  );
                 }
               }}
             >
@@ -135,7 +142,9 @@ const ShortlinksContextMenu = ({ shortlinks, children, ...props }: Props) => {
 
             <ContextMenu.Item
               className={itemClass}
-              onClick={() => void toggleSidebarSetting("showShortlinks")}
+              onClick={() =>
+                void toggleSidebarSetting("showShortlinks", "Shortlinks hidden")
+              }
             >
               <EyeSlashIcon className="size-4" />
               Hide shortlinks

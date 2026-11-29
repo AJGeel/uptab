@@ -1,12 +1,16 @@
 import { noop, QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { AnimatePresence, motion } from "motion/react";
+import { lazy, Suspense } from "react";
 
 import Homescreen from "@/src/components/Homescreen/Homescreen";
 import { settingsQuery } from "@/src/hooks/useSettings";
 import { persistOptions } from "@/src/services/persistQueries";
 
 const queryClient = new QueryClient();
+
+// Not needed until something happens, so it loads after the page.
+const Toaster = lazy(() => import("@/src/components/ui/Toaster"));
 
 /*
  * Queries wait while the saved cache is restored, and the homescreen waits for
@@ -31,6 +35,9 @@ export default function Newtab() {
           persistOptions={persistOptions}
         >
           <Homescreen />
+          <Suspense>
+            <Toaster />
+          </Suspense>
         </PersistQueryClientProvider>
       </motion.div>
     </AnimatePresence>

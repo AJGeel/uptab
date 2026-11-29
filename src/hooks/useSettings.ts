@@ -5,10 +5,15 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import { toastUndoable } from "../components/ui/toast";
 import { LocationSettings } from "../services/location/types";
 import { defaultSettings } from "../services/settings/defaultSettings";
 import { editSettings } from "../services/settings/editSettings";
 import { getSettings } from "../services/settings/getSettings";
+import {
+  diffSettings,
+  revertSettings,
+} from "../services/settings/revertSettings";
 import {
   BackgroundSettings,
   Settings,
@@ -68,58 +73,104 @@ export const useSettings = () => {
     });
   };
 
-  const toggleSidebarSetting = async (key: keyof SidebarSettings) => {
-    if (!data) {
+  // Saves, then offers to undo the values it changed.
+  const changeSettings = async (newSettings: Settings, label: string) => {
+    const changes = data ? diffSettings(data, newSettings) : [];
+
+    await editMutation.mutateAsync(newSettings);
+
+    if (changes.length === 0) {
       return;
     }
 
-    await editMutation.mutateAsync({
-      ...data,
-      sidebar: {
-        ...data.sidebar,
-        [key]: !data.sidebar[key],
-      },
+    toastUndoable(label, async () => {
+      const current =
+        queryClient.getQueryData<Settings>(SETTINGS_QUERY_KEY) ?? newSettings;
+      const reverted = revertSettings(current, changes);
+
+      if (reverted === current) {
+        return false;
+      }
+
+      await queryClient.cancelQueries({ queryKey: SETTINGS_QUERY_KEY });
+      queryClient.setQueryData(SETTINGS_QUERY_KEY, reverted);
+      await editSettings(reverted);
+
+      return true;
     });
   };
 
-  const setBackgroundSettings = async (
-    changes: Partial<BackgroundSettings>,
+  /** With a label, a toast says what changed and can undo it. */
+  const updateSettings = async (newSettings: Settings, label?: string) => {
+    await (label
+      ? changeSettings(newSettings, label)
+      : editMutation.mutateAsync(newSettings));
+  };
+
+  const toggleSidebarSetting = async (
+    key: keyof SidebarSettings,
+    label?: string,
   ) => {
     if (!data) {
       return;
     }
 
-    await editMutation.mutateAsync({
-      ...data,
-      backgrounds: { ...data.backgrounds, ...changes },
-    });
+    await updateSettings(
+      {
+        ...data,
+        sidebar: {
+          ...data.sidebar,
+          [key]: !data.sidebar[key],
+        },
+      },
+      label,
+    );
   };
 
-  const setLocationSettings = async (location: LocationSettings) => {
+  const setBackgroundSettings = async (
+    changes: Partial<BackgroundSettings>,
+    label?: string,
+  ) => {
     if (!data) {
       return;
     }
 
-    await editMutation.mutateAsync({ ...data, location });
+    await updateSettings(
+      {
+        ...data,
+        backgrounds: { ...data.backgrounds, ...changes },
+      },
+      label,
+    );
   };
 
-  const setShowCalendarPrompt = async (to: boolean) => {
+  const setLocationSettings = async (
+    location: LocationSettings,
+    label?: string,
+  ) => {
     if (!data) {
       return;
     }
 
-    await editMutation.mutateAsync({
-      ...data,
-      calendar: { ...data.calendar, showConnectPrompt: to },
-    });
+    await updateSettings({ ...data, location }, label);
   };
 
-  const updateSettings = async (newSettings: Settings) => {
-    await editMutation.mutateAsync(newSettings);
+  const setShowCalendarPrompt = async (to: boolean, label?: string) => {
+    if (!data) {
+      return;
+    }
+
+    await updateSettings(
+      {
+        ...data,
+        calendar: { ...data.calendar, showConnectPrompt: to },
+      },
+      label,
+    );
   };
 
   const resetDefaultSettings = async () => {
-    await editMutation.mutateAsync(defaultSettings);
+    await changeSettings(defaultSettings, "Preferences reset");
   };
 
   return {

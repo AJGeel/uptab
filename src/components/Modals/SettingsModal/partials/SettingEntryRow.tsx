@@ -1,5 +1,6 @@
 import { Modals, useModalStore } from "@/src/hooks/stores/useModalStore";
 import { hotkeyDescriptions } from "@/src/services/hotkeys/hotkeys";
+import { getSearchEngineLabel } from "@/src/services/search/searchEngines";
 import { Settings } from "@/src/services/settings/types";
 
 import AboutTab from "./AboutTab";
@@ -13,12 +14,14 @@ import SearchEngineSelect from "../../../ui/SearchEngineSelect";
 import SegmentedControl from "../../../ui/SegmentedControl";
 import SwatchesControl from "../../../ui/SwatchesControl";
 import { SettingEntry } from "../settingsRegistry";
+import { optionLabel, toastTitleOf } from "../settingsTypes";
 
 type Props = {
   entry: SettingEntry;
   settings: Settings;
   query: string;
-  onChange: (settings: Settings) => void;
+  /** With a label, the change gets a toast that can undo it. */
+  onChange: (settings: Settings, label?: string) => void;
 };
 
 const hotkeyOf = (entry: SettingEntry) =>
@@ -44,10 +47,14 @@ const SettingEntryRow = ({ entry, settings, query, onChange }: Props) => {
           const to = !entry.get(settings);
 
           if (!entry.confirmChange) {
-            onChange(entry.set(settings, to));
+            onChange(
+              entry.set(settings, to),
+              `${toastTitleOf(entry)} ${to ? "on" : "off"}`,
+            );
             return;
           }
 
+          // Not undone: turning it back on would skip asking first.
           void entry.confirmChange(to).then((isConfirmed) => {
             if (isConfirmed) {
               onChange(entry.set(settings, to));
@@ -73,7 +80,9 @@ const SettingEntryRow = ({ entry, settings, query, onChange }: Props) => {
           disabled={isDisabled}
           value={entry.get(settings)}
           options={entry.options}
-          onValueChange={(value) => onChange(entry.set(settings, value))}
+          onValueChange={(value) =>
+            onChange(entry.set(settings, value), optionLabel(entry, value))
+          }
         />
       </SettingRow>
     );
@@ -92,7 +101,9 @@ const SettingEntryRow = ({ entry, settings, query, onChange }: Props) => {
           ariaLabel={entry.title}
           value={entry.get(settings)}
           swatches={entry.options}
-          onValueChange={(value) => onChange(entry.set(settings, value))}
+          onValueChange={(value) =>
+            onChange(entry.set(settings, value), optionLabel(entry, value))
+          }
         />
       </SettingRow>
     );
@@ -131,7 +142,10 @@ const SettingEntryRow = ({ entry, settings, query, onChange }: Props) => {
         <SearchEngineSelect
           value={settings.search.engine}
           onValueChange={(engine) =>
-            onChange({ ...settings, search: { ...settings.search, engine } })
+            onChange(
+              { ...settings, search: { ...settings.search, engine } },
+              `${toastTitleOf(entry)}: ${getSearchEngineLabel(engine)}`,
+            )
           }
         />
       </SettingRow>

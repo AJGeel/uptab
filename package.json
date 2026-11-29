@@ -49,6 +49,7 @@
     "react-hook-form": "^7.89.0",
     "react-markdown": "^10.1.0",
     "recharts": "^3.10.1",
+    "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.0",
     "webextension-polyfill": "^0.12.0",
     "zustand": "^5.0.15"

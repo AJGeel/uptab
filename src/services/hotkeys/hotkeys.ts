@@ -11,6 +11,8 @@ export const hotkeys = {
   right: "ArrowRight",
   b: "b",
   l: "l",
+  /** With ⌘ or Ctrl. */
+  undo: "z",
   /** Development builds only. */
   d: "d",
 } as const;
@@ -51,6 +53,10 @@ export const hotkeyDescriptions: Record<Hotkeys, HotkeyDescription> = {
   [hotkeys.l]: {
     keyDisplay: "L",
     description: "Open look & feel",
+  },
+  [hotkeys.undo]: {
+    keyDisplay: /Mac/.test(navigator.platform) ? "⌘Z" : "Ctrl+Z",
+    description: "Undo the last change",
   },
   [hotkeys.d]: {
     keyDisplay: "D",

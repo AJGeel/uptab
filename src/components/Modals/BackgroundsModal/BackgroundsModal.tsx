@@ -148,12 +148,19 @@ const BackgroundsModal = () => {
     setTimeout(() => setRefreshResult(null), 4000);
   };
 
-  const toggle = (id: string) =>
-    setBackgroundSettings({
-      themes: selected.includes(id)
-        ? selected.filter((themeId) => themeId !== id)
-        : [...selected, id],
-    });
+  const toggle = (id: string) => {
+    const isOn = selected.includes(id);
+    const name = themes.find((theme) => theme.id === id)?.name ?? "Theme";
+
+    void setBackgroundSettings(
+      {
+        themes: isOn
+          ? selected.filter((themeId) => themeId !== id)
+          : [...selected, id],
+      },
+      `${name} ${isOn ? "off" : "on"}`,
+    );
+  };
 
   useKeyPress(hotkeys.b, () => {
     // An easter egg has the photo: its own modal says so, instead of the picker.
@@ -192,7 +199,12 @@ const BackgroundsModal = () => {
               <Button
                 label="All backgrounds"
                 variant={buttonVariants.secondary}
-                onClick={() => void setBackgroundSettings({ themes: [] })}
+                onClick={() =>
+                  void setBackgroundSettings(
+                    { themes: [] },
+                    "All backgrounds on",
+                  )
+                }
               />
             )}
             <Button label="Done" onClick={closeModal} />

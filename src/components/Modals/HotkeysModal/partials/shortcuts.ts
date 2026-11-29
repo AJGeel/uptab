@@ -1,4 +1,5 @@
 import {
+  ArrowCounterClockwiseIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
   BugIcon,
@@ -28,6 +29,8 @@ export type Shortcut = {
   closesList?: true;
   /** It opens this very list: running it from here is a joke instead. */
   isThisList?: true;
+  /** Pressed with ⌘ or Ctrl. */
+  withModifier?: true;
 };
 
 type Group = { title: string; shortcuts: Shortcut[] };
@@ -109,6 +112,18 @@ const groups: Group[] = [
             },
           ]
         : []),
+    ],
+  },
+  {
+    title: "Changes",
+    shortcuts: [
+      {
+        keys: [hotkeys.undo],
+        label: "Undo",
+        keywords: ["revert", "back", "mistake", "oops"],
+        icon: ArrowCounterClockwiseIcon,
+        withModifier: true,
+      },
     ],
   },
 ];

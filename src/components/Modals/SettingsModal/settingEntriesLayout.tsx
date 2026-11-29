@@ -44,6 +44,7 @@ export const layoutEntries: SettingEntry[] = [
       value === "1" ? 1 : value === "3" ? 3 : 2,
     ),
     title: "Shortlink columns",
+    toastTitle: "Shortlinks",
     description: "One long list, or two or three columns side by side.",
     keywords: ["layout", "grid", "links", "wide"],
     icon: ColumnsIcon,
@@ -92,6 +93,7 @@ export const layoutEntries: SettingEntry[] = [
     section: "homescreen",
     ...field("homescreen", "showBackgroundsButton"),
     title: "Show backgrounds button",
+    toastTitle: "Backgrounds button",
     description: "Pick your backgrounds, with the photo arrows.",
     keywords: ["photos", "themes", "selector", "hotkey", "picker", "arrows"],
     icon: ImagesIcon,
@@ -103,6 +105,7 @@ export const layoutEntries: SettingEntry[] = [
     section: "homescreen",
     ...field("homescreen", "showPreferencesButton"),
     title: "Show preferences button",
+    toastTitle: "Preferences button",
     description:
       "A shortcut to these settings. It's also shown at the bottom of the sidebar.",
     keywords: ["settings", "edit", "shortcut", "hotkey", "gear", "corner"],

@@ -12,6 +12,7 @@ import { useSettings } from "@/src/hooks/useSettings";
 import { hotkeys } from "@/src/services/hotkeys/hotkeys";
 
 import { CITY_SEARCH_ID } from "./partials/AddLocation";
+import SectionHeading from "./partials/SectionHeading";
 import SettingEntryRow from "./partials/SettingEntryRow";
 import { SETTING_ROW_ID_PREFIX } from "./partials/SettingRow";
 import SettingsNav from "./partials/SettingsNav";
@@ -155,19 +156,18 @@ const SettingsModal = () => {
         aria-label={section.label}
         className="mb-6 scroll-mt-0 last:mb-0"
       >
-        <div className="mb-1 flex items-center justify-between gap-2 px-3">
-          <h2 className="text-sm font-semibold tracking-wide text-gray-500 uppercase">
-            {section.label}
-          </h2>
-          {canReset && section.reset && settings && (
-            <Button
-              label="Reset"
-              variant={buttonVariants.inline}
-              className="text-sm"
-              onClick={() => updateSettings(section.reset!(settings))}
-            />
-          )}
-        </div>
+        <SectionHeading
+          label={section.label}
+          onReset={
+            canReset && section.reset
+              ? () =>
+                  updateSettings(
+                    section.reset!(settings),
+                    `${section.label} reset`,
+                  )
+              : undefined
+          }
+        />
         {entries.map((entry) => (
           <SettingEntryRow
             key={entry.id}

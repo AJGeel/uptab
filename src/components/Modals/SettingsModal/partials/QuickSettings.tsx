@@ -5,6 +5,7 @@ import Button, { buttonVariants } from "../../../ui/Button";
 import SegmentedControl from "../../../ui/SegmentedControl";
 import { settingEntries } from "../settingEntries";
 import { SegmentedEntry } from "../settingsRegistry";
+import { optionLabel } from "../settingsTypes";
 
 type Props = {
   /** Ids of the preferences to show, which have to be choices from a few options. */
@@ -48,7 +49,10 @@ const QuickSettings = ({ ids, onOpenAll, className }: Props) => {
               value={entry.get(settings)}
               options={entry.options}
               onValueChange={(value) =>
-                updateSettings(entry.set(settings, value))
+                updateSettings(
+                  entry.set(settings, value),
+                  optionLabel(entry, value),
+                )
               }
             />
           </div>

@@ -9,6 +9,7 @@ export const searchEntries: SettingEntry[] = [
     section: "sidebar",
     content: "searchEngine",
     title: "Web search",
+    toastTitle: "Search",
     description:
       "Where Enter searches when no bookmark matches what you typed.",
     keywords: [

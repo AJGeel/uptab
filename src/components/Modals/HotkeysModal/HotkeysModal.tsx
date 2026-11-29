@@ -100,7 +100,11 @@ const HotkeysModal = () => {
 
     const press = () =>
       window.dispatchEvent(
-        new KeyboardEvent("keydown", { key: shortcut.keys[0] }),
+        new KeyboardEvent("keydown", {
+          key: shortcut.keys[0],
+          metaKey: shortcut.withModifier,
+          ctrlKey: shortcut.withModifier,
+        }),
       );
 
     if (shortcut.closesList) {

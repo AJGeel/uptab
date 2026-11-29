@@ -7,6 +7,7 @@ import { SHORTLINK_QUERY_KEY } from "@/src/hooks/queries/useShortlinks";
 import { Modals, useModalStore } from "@/src/hooks/stores/useModalStore";
 import { useShortlinkStore } from "@/src/hooks/stores/useShortlinkStore";
 import { usePreviewUrl } from "@/src/hooks/usePreviewUrl";
+import { useShortlinkToast } from "@/src/hooks/useShortlinkToast";
 import { addRecentIcon } from "@/src/services/recentIcons";
 import {
   addShortlink,
@@ -14,6 +15,11 @@ import {
   editShortlink,
   Shortlink as ShortlinkType,
 } from "@/src/services/shortlinks";
+import {
+  withoutLink,
+  withRestored,
+  withReverted,
+} from "@/src/services/shortlinks/restoreShortlinks";
 import { normalizeUrl } from "@/src/utils/normalizeUrl";
 
 import FormField from "./partials/FormField";
@@ -31,6 +37,7 @@ export interface FormInputs {
 
 const ShortlinksModal = () => {
   const queryClient = useQueryClient();
+  const shortlinkToast = useShortlinkToast();
 
   const addMutation = useMutation({
     mutationFn: addShortlink,
@@ -111,6 +118,16 @@ const ShortlinksModal = () => {
     }
 
     onCloseModal();
+
+    // After closing: while a modal is open, changes get no toast.
+    if (selectedShortlink) {
+      const before = selectedShortlink;
+      shortlinkToast("Link updated", (list) =>
+        withReverted(list, before, payload),
+      );
+    } else {
+      shortlinkToast("Link added", (list) => withoutLink(list, payload.id));
+    }
   };
 
   const onCloseModal = () => {
@@ -190,8 +207,17 @@ const ShortlinksModal = () => {
                     return;
                   }
 
-                  await deleteMutation.mutateAsync(selectedShortlink.id);
+                  const deleted = selectedShortlink;
+                  const index =
+                    queryClient
+                      .getQueryData<ShortlinkType[]>(SHORTLINK_QUERY_KEY)
+                      ?.findIndex((item) => item.id === deleted.id) ?? 0;
+
+                  await deleteMutation.mutateAsync(deleted.id);
                   onCloseModal();
+                  shortlinkToast("Link deleted", (list) =>
+                    withRestored(list, deleted, index),
+                  );
                 }}
               />
             )}

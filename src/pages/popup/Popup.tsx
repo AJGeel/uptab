@@ -1,12 +1,15 @@
 import "@/assets/styles/tailwind.css";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { JSX } from "react";
+import { lazy, Suspense, type JSX } from "react";
 
 import Bookmarks from "@/src/components/Bookmarks/Bookmarks";
 import { useAccent } from "@/src/hooks/useAccent";
 import { useTheme } from "@/src/hooks/useTheme";
 
 const queryClient = new QueryClient();
+
+// Not needed until something happens, so it loads after the popup.
+const Toaster = lazy(() => import("@/src/components/ui/Toaster"));
 
 /** Applies the accent colour and theme; the hooks need to sit inside the provider. */
 const Accent = () => {
@@ -27,6 +30,9 @@ export default function Popup(): JSX.Element {
         </p>
         <Bookmarks displayMode="Popup" />
       </div>
+      <Suspense>
+        <Toaster />
+      </Suspense>
     </QueryClientProvider>
   );
 }

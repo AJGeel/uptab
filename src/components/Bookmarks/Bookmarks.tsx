@@ -1,14 +1,11 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Bookmarks as BookmarksApi } from "webextension-polyfill";
 
 import { useBookmarkIcons } from "@/src/hooks/queries/useBookmarkIcons";
 import { useBookmarks } from "@/src/hooks/queries/useBookmarks";
 import { useBookmarkVisits } from "@/src/hooks/queries/useBookmarkVisits";
-import {
-  SHORTLINK_QUERY_KEY,
-  useShortlinks,
-} from "@/src/hooks/queries/useShortlinks";
+import { useShortlinks } from "@/src/hooks/queries/useShortlinks";
+import { useAddToShortlinks } from "@/src/hooks/useAddToShortlinks";
 import { useBookmarkMutations } from "@/src/hooks/useBookmarkMutations";
 import { useBookmarkNavigation } from "@/src/hooks/useBookmarkNavigation";
 import { useHistoryAccess } from "@/src/hooks/useHistoryAccess";
@@ -23,8 +20,10 @@ import {
 } from "@/src/services/bookmarks/sortBookmarks";
 import { getVisitDetail } from "@/src/services/bookmarks/visitDetail";
 import { getVisit } from "@/src/services/bookmarks/visits";
-import { DEFAULT_SEARCH_ENGINE } from "@/src/services/search/searchEngines";
-import { addShortlink } from "@/src/services/shortlinks";
+import {
+  DEFAULT_SEARCH_ENGINE,
+  getSearchEngineLabel,
+} from "@/src/services/search/searchEngines";
 import { cn } from "@/src/utils";
 
 import BookmarkItem from "./partials/BookmarkItem";
@@ -41,8 +40,6 @@ export type BookmarksProps = {
 };
 
 const Bookmarks = ({ displayMode = "NewTab" }: BookmarksProps) => {
-  const queryClient = useQueryClient();
-
   const [sortMode, setSortMode, isSortHydrated] = usePersistedState<SortMode>(
     "bookmarks.sortMode",
     SortModes.Newest,
@@ -109,12 +106,7 @@ const Bookmarks = ({ displayMode = "NewTab" }: BookmarksProps) => {
     setBookmarkToEdit(undefined),
   );
 
-  const addShortlinkMutation = useMutation({
-    mutationFn: addShortlink,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: SHORTLINK_QUERY_KEY });
-    },
-  });
+  const addToShortlinks = useAddToShortlinks();
 
   if (isError) {
     return <p>Couldn&apos;t load your bookmarks.</p>;
@@ -207,10 +199,13 @@ const Bookmarks = ({ displayMode = "NewTab" }: BookmarksProps) => {
             engine={searchEngine}
             onEngineChange={(engine) =>
               settings &&
-              updateSettings({
-                ...settings,
-                search: { ...settings.search, engine },
-              })
+              updateSettings(
+                {
+                  ...settings,
+                  search: { ...settings.search, engine },
+                },
+                `Search: ${getSearchEngineLabel(engine)}`,
+              )
             }
           />
         )}
@@ -249,16 +244,12 @@ const Bookmarks = ({ displayMode = "NewTab" }: BookmarksProps) => {
                     isAlreadyShortlink
                       ? undefined
                       : async () => {
-                          if (!bookmark.url) {
-                            return;
+                          if (bookmark.url) {
+                            await addToShortlinks({
+                              title: bookmark.title,
+                              url: bookmark.url,
+                            });
                           }
-
-                          await addShortlinkMutation.mutateAsync({
-                            id: crypto.randomUUID(),
-                            url: bookmark.url,
-                            title: bookmark.title,
-                            subtitle: "",
-                          });
                         }
                   }
                 />
