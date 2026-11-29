@@ -3,7 +3,6 @@ import { ComponentType, useEffect, useState } from "react";
 import { useShortlinks } from "@/src/hooks/queries/useShortlinks";
 import { Modals, useModalStore } from "@/src/hooks/stores/useModalStore";
 import { useIdle } from "@/src/hooks/useIdle";
-import { useNotificationData } from "@/src/hooks/useNotification";
 import { useSettings } from "@/src/hooks/useSettings";
 import { cn } from "@/src/utils";
 
@@ -13,7 +12,6 @@ import Bookmarks from "../Bookmarks/Bookmarks";
 import InfoWidget from "../InfoWidget/InfoWidget";
 import Button, { buttonVariants } from "../ui/Button";
 import FeedbackPrompt from "../ui/FeedbackPrompt";
-import Notification from "../UpdateNotification/Notification";
 
 // With its drag and drop, loaded apart from the page.
 let Shortlinks: ComponentType | undefined;
@@ -34,7 +32,6 @@ const Sidebar = ({ isExpanded, setIsExpanded }: Props) => {
     (state) => state.openSettingsSection,
   );
 
-  const { isPending: isNotificationPending } = useNotificationData();
   const { isPending: isShortlinksPending } = useShortlinks(
     !!settings?.sidebar.showShortlinks,
   );
@@ -77,7 +74,6 @@ const Sidebar = ({ isExpanded, setIsExpanded }: Props) => {
   const isReady =
     !!settings &&
     isWanted &&
-    !isNotificationPending &&
     !(
       settings.sidebar.showShortlinks &&
       (isShortlinksPending || !hasShortlinks)
@@ -106,11 +102,6 @@ const Sidebar = ({ isExpanded, setIsExpanded }: Props) => {
       >
         {isReady && (
           <>
-            <Notification
-              showUpdates={settings.sidebar.showUpdates}
-              feedbackFrequency={settings.sidebar.feedbackFrequency}
-              isErrorReportingOn={settings.privacy.errorReporting}
-            />
             {settings.sidebar.showInfoWidget && (
               <InfoWidget isSidebar settingId="sidebar.showInfoWidget" />
             )}

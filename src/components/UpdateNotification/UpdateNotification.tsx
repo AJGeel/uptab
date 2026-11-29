@@ -1,23 +1,11 @@
-import { XIcon } from "@phosphor-icons/react";
 import { motion } from "motion/react";
-import { useState } from "react";
 
 import { Modals, useModalStore } from "@/src/hooks/stores/useModalStore";
-import { cn } from "@/src/utils";
 
-export type NotificationVariant = "sidebar" | "floating";
+import NotificationCard, { notificationActionStyles } from "./NotificationCard";
 
 type Props = {
-  /** Over the homescreen's photo, instead of in the sidebar. */
-  variant?: NotificationVariant;
   onHide: () => void;
-};
-
-export const notificationStyles = {
-  sidebar:
-    "mb-8 bg-sky-500/10 dark:bg-sky-500/25 hover:bg-sky-500/20 dark:hover:bg-sky-500/40",
-  floating:
-    "bg-surface/80 text-black shadow-lg backdrop-blur-sm hover:bg-surface/90",
 };
 
 type SparkleProps = {
@@ -64,39 +52,19 @@ const Sparkles = () => (
   </svg>
 );
 
-const UpdateNotification = ({ variant = "sidebar", onHide }: Props) => {
-  const [RNG] = useState(() => Math.random());
+const UpdateNotification = ({ onHide }: Props) => {
   const setActiveModal = useModalStore((state) => state.setActiveModal);
 
   return (
-    <button
-      data-setting="sidebar.showUpdates"
-      className={cn(
-        "flex w-full items-center gap-2 rounded-2xl p-2 pl-4 duration-150",
-        notificationStyles[variant],
-      )}
-      onClick={(event) => {
-        event.preventDefault();
-
-        setActiveModal(Modals.whatsNew);
-      }}
-      rel="noreferrer noopener"
-    >
-      <Sparkles />
-      <p className="grow text-left">
-        UpTab has been updated! See what&apos;s new.
-      </p>
+    <NotificationCard setting="sidebar.showUpdates" onHide={onHide}>
       <button
-        className="flex items-center gap-1 rounded-xl px-3 py-2 duration-150 hover:bg-sky-800/10 hover:text-sky-800 dark:hover:bg-sky-500/25 dark:hover:text-sky-300"
-        onClick={(event) => {
-          event.stopPropagation();
-          onHide();
-        }}
+        className={notificationActionStyles}
+        onClick={() => setActiveModal(Modals.whatsNew)}
       >
-        {RNG >= 0.95 ? "Shut UpTab" : "Close"}
-        <XIcon className="size-4" />
+        <Sparkles />
+        UpTab has been updated! See what&apos;s new.
       </button>
-    </button>
+    </NotificationCard>
   );
 };
 

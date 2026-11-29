@@ -136,6 +136,13 @@ const Homescreen = () => {
     <>
       <Modals />
       <ActiveHotkeyIndicator />
+      {settings && (
+        <Notification
+          showUpdates={settings.sidebar.showUpdates}
+          feedbackFrequency={settings.sidebar.feedbackFrequency}
+          isErrorReportingOn={settings.privacy.errorReporting}
+        />
+      )}
       <div className="relative flex size-full max-h-screen min-h-screen items-stretch overflow-hidden">
         <Sidebar
           isExpanded={!!isSidebarOpen}
@@ -169,23 +176,6 @@ const Homescreen = () => {
                   !textColor && "opacity-0",
                 )}
               />
-            )}
-            {settings && (
-              <div
-                inert={isSidebarOpen}
-                className={cn(
-                  "absolute top-6 right-6 w-max max-w-md duration-500",
-                  isSidebarOpen &&
-                    "pointer-events-none translate-x-40 opacity-0",
-                )}
-              >
-                <Notification
-                  variant="floating"
-                  showUpdates={settings.sidebar.showUpdates}
-                  feedbackFrequency={settings.sidebar.feedbackFrequency}
-                  isErrorReportingOn={settings.privacy.errorReporting}
-                />
-              </div>
             )}
             <div
               className={cn(

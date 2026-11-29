@@ -45,12 +45,6 @@
   <text x="66" y="482" font-size="13" font-weight="500" fill="#4b5563" text-anchor="start"></text>
   <text x="66" y="502" font-size="13" font-weight="500" fill="#4b5563" text-anchor="start">Read synchronously before the first</text>
   <text x="66" y="522" font-size="13" font-weight="500" fill="#4b5563" text-anchor="start">paint, so there is no white flash.</text>
-  <rect x="424" y="410" width="352" height="160" rx="14" fill="#ffffff" stroke="#dee3eb" stroke-width="1.5"/>
-  <text x="442" y="438" font-size="16" font-weight="700" fill="#020e2c" text-anchor="start">storage.session</text>
-  <text x="442" y="462" font-size="13" font-weight="500" fill="#4b5563" text-anchor="start">notificationShownThisSession</text>
-  <text x="442" y="482" font-size="13" font-weight="500" fill="#4b5563" text-anchor="start"></text>
-  <text x="442" y="502" font-size="13" font-weight="500" fill="#4b5563" text-anchor="start">At most one notification per</text>
-  <text x="442" y="522" font-size="13" font-weight="500" fill="#4b5563" text-anchor="start">browser session.</text>
   <rect x="800" y="410" width="352" height="160" rx="14" fill="#020e2c" stroke="#020e2c" stroke-width="1.5"/>
   <text x="818" y="438" font-size="16" font-weight="700" fill="#ffffff" text-anchor="start">Query cache</text>
   <text x="818" y="462" font-size="13" font-weight="500" fill="#c7d2e3" text-anchor="start">In storage.local. Only location and</text>

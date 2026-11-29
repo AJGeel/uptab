@@ -2,11 +2,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { storage } from "webextension-polyfill";
 
 import { SAVED_KEY, useCatalogue } from "@/src/hooks/queries/useCatalogue";
+import { useNotificationStore } from "@/src/hooks/stores/useNotificationStore";
 import { useNewThemes } from "@/src/hooks/useKnownThemes";
 import { useSettings } from "@/src/hooks/useSettings";
 import { CATALOGUE_STORAGE_KEY } from "@/src/services/backgrounds/getCatalogue";
 import { parseCatalogue } from "@/src/services/backgrounds/parseCatalogue";
-import { setSessionNotification } from "@/src/services/notificationSession";
 import { setUpdateNotification } from "@/src/services/updateNotification/setUpdateNotification";
 
 import SettingRow from "./SettingRow";
@@ -61,11 +61,11 @@ const DevTools = ({ entry, query }: { entry: SettingEntry; query: string }) => {
     queryClient.setQueryData(SAVED_KEY, parseCatalogue(stale) ?? null);
   };
 
-  // One notification a session: this one takes the slot, from whichever had it.
+  // A tab picks its notifications when it opens: picked again once the flag is read.
   const showUpdate = async () => {
-    setUpdateNotification(true);
-    await setSessionNotification("update");
-    void queryClient.invalidateQueries({ queryKey: ["notification"] });
+    await setUpdateNotification(true);
+    await queryClient.invalidateQueries({ queryKey: ["notification"] });
+    useNotificationStore.getState().pickAgain();
   };
 
   const clearCaches = async () => {

@@ -1,6 +1,7 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useMemo } from "react";
 
+import { useNotificationStore } from "@/src/hooks/stores/useNotificationStore";
 import {
   getErrorReportsNudgedAt,
   isErrorReportsNudgeDue,
@@ -11,14 +12,11 @@ import {
   isFeedbackDue,
   setFeedbackAsked,
 } from "@/src/services/feedbackPrompt/feedbackSchedule";
-import {
-  NotificationKind,
-  getSessionNotification,
-  setSessionNotification,
-} from "@/src/services/notificationSession";
 import { FeedbackFrequency } from "@/src/services/settings/types";
 import { getUpdateNotification } from "@/src/services/updateNotification/getUpdateNotification";
 import { setUpdateNotification } from "@/src/services/updateNotification/setUpdateNotification";
+
+export type NotificationKind = "update" | "errorReports" | "feedback";
 
 type Options = {
   showUpdates: boolean;
@@ -32,122 +30,117 @@ type NotificationData = {
   hasUpdate: boolean;
   feedback: Awaited<ReturnType<typeof getFeedbackHistory>>;
   errorReportsNudgedAt: Awaited<ReturnType<typeof getErrorReportsNudgedAt>>;
-  sessionKind: NotificationKind | undefined;
 };
 
-/** What decides which notification shows. Shared, so hiding it in one place hides it everywhere. */
+/** What decides which notifications show. Shared, so hiding one in one place hides it everywhere. */
 export const useNotificationData = () =>
   useQuery({
     queryKey,
-    queryFn: async () => {
-      const feedback = await getFeedbackHistory();
-
-      return {
-        hasUpdate: !!(await getUpdateNotification()).newUpdate,
-        feedback,
-        errorReportsNudgedAt: await getErrorReportsNudgedAt(),
-        sessionKind: await getSessionNotification(),
-      };
-    },
+    queryFn: async (): Promise<NotificationData> => ({
+      hasUpdate: !!(await getUpdateNotification()).newUpdate,
+      feedback: await getFeedbackHistory(),
+      errorReportsNudgedAt: await getErrorReportsNudgedAt(),
+    }),
     staleTime: Infinity,
     networkMode: "always",
   });
 
-/** Ends the update notification, for the Close button and for reading the notes. */
+/** Ends a notification: here straight away, and saved for the next tabs. */
+const hideNotification = (queryClient: QueryClient, kind: NotificationKind) => {
+  const now = Date.now();
+
+  queryClient.setQueryData<NotificationData>(
+    queryKey,
+    (data) =>
+      data && {
+        hasUpdate: kind === "update" ? false : data.hasUpdate,
+        errorReportsNudgedAt:
+          kind === "errorReports" ? now : data.errorReportsNudgedAt,
+        feedback:
+          kind === "feedback"
+            ? { ...data.feedback, askedAt: now }
+            : data.feedback,
+      },
+  );
+
+  if (kind === "update") {
+    setUpdateNotification(false);
+  } else if (kind === "errorReports") {
+    void setErrorReportsNudged();
+  } else {
+    void setFeedbackAsked();
+  }
+};
+
+/** Ends the update notification, for reading the notes. */
 export const useDismissUpdate = () => {
   const queryClient = useQueryClient();
 
-  return () => {
-    queryClient.setQueryData<NotificationData>(
-      queryKey,
-      (data) => data && { ...data, hasUpdate: false },
-    );
-    setUpdateNotification(false);
-  };
+  return () => hideNotification(queryClient, "update");
 };
 
-/** In the order they're shown: only the first one that's due gets its turn. */
+/** In the order they're stacked, the first on top. */
 const PRIORITY: NotificationKind[] = ["update", "errorReports", "feedback"];
 
+/** At most this many in a tab. */
+const MAX_SHOWN = 2;
+
 /**
- * The one notification this browser session shows: an update, a nudge about
- * error reports, or else a feedback ask. The first one shown locks out the
- * others until the browser restarts, and keeps showing in new tabs until it's
- * closed. What's pending is read once, so closing one doesn't bring up another.
+ * The notifications this tab shows: an update, a nudge about error reports
+ * and a feedback ask, each while it's due. Each keeps showing in new tabs
+ * until it's closed. Picked once, when the tab opens: closing one doesn't
+ * bring up the next, and one that comes due later waits for the next tab.
  */
-export const useNotification = ({
+export const useNotifications = ({
   showUpdates,
   feedbackFrequency,
   isErrorReportingOn,
 }: Options) => {
   const queryClient = useQueryClient();
-  const dismissUpdate = useDismissUpdate();
-
   const { data } = useNotificationData();
 
-  const isDue = (kind: NotificationKind) => {
+  const due = useMemo(() => {
     if (!data) {
-      return false;
+      return undefined;
     }
 
-    if (kind === "update") {
-      return showUpdates && data.hasUpdate;
-    }
+    const isDue = (kind: NotificationKind) => {
+      if (kind === "update") {
+        return showUpdates && data.hasUpdate;
+      }
 
-    if (kind === "errorReports") {
-      return isErrorReportsNudgeDue({
-        nudgedAt: data.errorReportsNudgedAt,
-        firstSeenAt: data.feedback.firstSeenAt,
-        isEnabled: isErrorReportingOn,
-      });
-    }
+      if (kind === "errorReports") {
+        return isErrorReportsNudgeDue({
+          nudgedAt: data.errorReportsNudgedAt,
+          firstSeenAt: data.feedback.firstSeenAt,
+          isEnabled: isErrorReportingOn,
+        });
+      }
 
-    return isFeedbackDue(data.feedback, feedbackFrequency);
-  };
+      return isFeedbackDue(data.feedback, feedbackFrequency);
+    };
 
-  const getKind = () => {
-    if (data?.sessionKind) {
-      return isDue(data.sessionKind) ? data.sessionKind : null;
-    }
+    return PRIORITY.filter(isDue);
+  }, [data, showUpdates, feedbackFrequency, isErrorReportingOn]);
 
-    return PRIORITY.find(isDue) ?? null;
-  };
+  const picked = useNotificationStore((state) => state.picked);
+  const setPicked = useNotificationStore((state) => state.setPicked);
 
-  const kind = getKind();
-
-  // The first one to show is the one for the rest of the session.
   useEffect(() => {
-    if (kind && data && !data.sessionKind) {
-      void setSessionNotification(kind);
-      queryClient.setQueryData(queryKey, { ...data, sessionKind: kind });
+    if (due && !picked) {
+      setPicked(due.slice(0, MAX_SHOWN));
     }
-  }, [kind, data, queryClient]);
+  }, [due, picked, setPicked]);
 
-  const onHide = () => {
-    if (!data || !kind) {
-      return;
-    }
+  const kinds = useMemo(
+    () => picked?.filter((kind) => due?.includes(kind)) ?? [],
+    [picked, due],
+  );
 
-    const now = Date.now();
+  const hide = useCallback(
+    (kind: NotificationKind) => hideNotification(queryClient, kind),
+    [queryClient],
+  );
 
-    queryClient.setQueryData(queryKey, {
-      ...data,
-      errorReportsNudgedAt:
-        kind === "errorReports" ? now : data.errorReportsNudgedAt,
-      feedback:
-        kind === "feedback"
-          ? { ...data.feedback, askedAt: now }
-          : data.feedback,
-    });
-
-    if (kind === "update") {
-      dismissUpdate();
-    } else if (kind === "errorReports") {
-      void setErrorReportsNudged();
-    } else {
-      void setFeedbackAsked();
-    }
-  };
-
-  return { kind, onHide };
+  return { kinds, hide };
 };
