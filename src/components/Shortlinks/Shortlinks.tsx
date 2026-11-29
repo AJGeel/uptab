@@ -1,18 +1,25 @@
 import {
+  ClientRect,
+  CollisionDetection,
   DndContext,
   DragEndEvent,
+  DragOverEvent,
+  DragOverlay,
+  DragStartEvent,
   PointerSensor,
+  UniqueIdentifier,
   closestCenter,
+  pointerWithin,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
 import {
   SortableContext,
-  arrayMove,
-  rectSortingStrategy,
+  arraySwap,
+  rectSwappingStrategy,
 } from "@dnd-kit/sortable";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { CSSProperties, useRef, useState } from "react";
 
 import {
   SHORTLINK_QUERY_KEY,
@@ -26,8 +33,20 @@ import { Shortlink as ShortlinkType } from "@/src/services/shortlinks/types";
 import { cn } from "@/src/utils";
 
 import EmptyState from "./partials/EmptyState";
-import SortableShortlink from "./partials/SortableShortlink";
+import Shortlink from "./partials/Shortlink";
+import SortableShortlink, {
+  SIZE_TRANSITION,
+} from "./partials/SortableShortlink";
 import Button, { buttonVariants } from "../ui/Button";
+
+/*
+ * Target the slot under the pointer: the dragged copy changes size, so its
+ * centre isn't a steady target. Fall back to the nearest slot in the gaps.
+ */
+const pointerFirst: CollisionDetection = (args) => {
+  const hits = pointerWithin(args);
+  return hits.length > 0 ? hits : closestCenter(args);
+};
 
 const Shortlinks = () => {
   const queryClient = useQueryClient();
@@ -40,6 +59,9 @@ const Shortlinks = () => {
   const setSelectedShortlink = useShortlinkStore((state) => state.setSelected);
 
   const [isDragging, setIsDragging] = useState(false);
+  const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
+  const [overlayStyle, setOverlayStyle] = useState<CSSProperties>();
+  const grabbedRectRef = useRef<ClientRect>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -49,7 +71,38 @@ const Shortlinks = () => {
     }),
   );
 
+  const handleDragStart = ({ active }: DragStartEvent) => {
+    setIsDragging(true);
+    setActiveId(active.id);
+    setOverlayStyle(undefined);
+    grabbedRectRef.current = null;
+  };
+
+  /*
+   * Resize the dragged copy to the slot it's over. Shift it so the pointer
+   * stays at the same relative spot, or shrinking a wide item leaves the
+   * pointer outside it.
+   */
+  const handleDragOver = ({ active, over, activatorEvent }: DragOverEvent) => {
+    // Keep the first rect: dnd-kit re-measures it as the placeholder resizes.
+    grabbedRectRef.current ??= active.rect.current.initial;
+    const rect = grabbedRectRef.current;
+    if (!over || !rect || !(activatorEvent instanceof PointerEvent)) {
+      return;
+    }
+
+    const { left, width } = rect;
+    const ratio = (activatorEvent.clientX - left) / width;
+    setOverlayStyle({
+      width: over.rect.width,
+      height: over.rect.height,
+      left: left + (width - over.rect.width) * ratio,
+      transition: `${SIZE_TRANSITION}, left 250ms ease`,
+    });
+  };
+
   const handleDragEnd = async ({ active, over }: DragEndEvent) => {
+    setActiveId(null);
     setTimeout(() => {
       setIsDragging(false);
     }, 1);
@@ -65,7 +118,7 @@ const Shortlinks = () => {
     const oldIndex = data.findIndex((item) => item.id === active.id);
     const newIndex = data.findIndex((item) => item.id === over.id);
 
-    const updatedItems = arrayMove(data, oldIndex, newIndex);
+    const updatedItems = arraySwap(data, oldIndex, newIndex);
 
     queryClient.setQueryData<ShortlinkType[]>(
       SHORTLINK_QUERY_KEY,
@@ -83,6 +136,19 @@ const Shortlinks = () => {
     return <p>Couldn&apos;t load your shortlinks.</p>;
   }
 
+  /*
+   * The grid has six columns so a short last row can share its width evenly:
+   * two items in a row of three take half each, one takes the full row.
+   */
+  const columns = settings?.sidebar.shortlinkColumns ?? 2;
+  const lastRowCount = data.length % columns;
+  const spanAt = (index: number) =>
+    lastRowCount > 0 && index >= data.length - lastRowCount
+      ? 6 / lastRowCount
+      : 6 / columns;
+
+  const activeItem = data.find((item) => item.id === activeId);
+
   return (
     <div
       data-setting="sidebar.showShortlinks sidebar.shortlinkColumns"
@@ -93,33 +159,41 @@ const Shortlinks = () => {
       ) : (
         <DndContext
           sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragStart={() => setIsDragging(true)}
+          collisionDetection={pointerFirst}
+          onDragStart={handleDragStart}
+          onDragOver={handleDragOver}
           onDragEnd={handleDragEnd}
+          onDragCancel={() => {
+            setActiveId(null);
+            setIsDragging(false);
+          }}
         >
           <SortableContext
             items={data.map((item) => item.id)}
-            strategy={rectSortingStrategy}
+            strategy={rectSwappingStrategy}
           >
             <div
               className={cn(
-                "-m-2 grid gap-2 rounded-2xl border border-dashed border-transparent p-2 transition-colors duration-250",
-                settings?.sidebar.shortlinkColumns === 1 && "grid-cols-1",
-                settings?.sidebar.shortlinkColumns === 3 && "grid-cols-3",
-                settings?.sidebar.shortlinkColumns !== 1 &&
-                  settings?.sidebar.shortlinkColumns !== 3 &&
-                  "grid-cols-2",
+                "-m-2 grid grid-cols-6 gap-2 rounded-2xl border border-dashed border-transparent p-2 transition-colors duration-250",
                 isDragging && "border-gray-200 bg-gray-100",
               )}
             >
-              {data.map((item) => (
+              {data.map((item, index) => (
                 <SortableShortlink
                   key={item.id}
                   item={item}
                   isDragging={isDragging}
+                  span={spanAt(index)}
                 />
               ))}
             </div>
+            <DragOverlay style={overlayStyle}>
+              {activeItem && (
+                <div className="flex h-full cursor-grabbing rounded-xl shadow-lg">
+                  <Shortlink item={activeItem} isDragging />
+                </div>
+              )}
+            </DragOverlay>
             <div className="col-span-2 mt-4">
               <Button
                 className="leading-normal first:mt-0"
