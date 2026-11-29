@@ -67,7 +67,15 @@ const BackgroundsModal = () => {
           covers: getCovers(theme.coverImageIds, images),
         };
       })
-      .filter((theme) => theme.count > 0) ?? [];
+      .filter((theme) => theme.count > 0)
+      // A to Z, after the user's own photos.
+      .sort((a, b) =>
+        a.id === LOCAL_THEME
+          ? -1
+          : b.id === LOCAL_THEME
+            ? 1
+            : a.name.localeCompare(b.name),
+      ) ?? [];
 
   const knownThemes = settings?.backgrounds.knownThemes ?? [];
   // What's actually shown, including the fallback when nothing valid is saved.

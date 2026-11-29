@@ -63,7 +63,7 @@ const BackgroundRow = ({
       onClick={isLocked ? nudge : onClick}
       onAnimationEnd={() => setIsShaking(false)}
       className={cn(
-        "flex w-full items-center gap-3 px-3 py-2 text-left ring-sky-500 duration-150 ring-inset hover:bg-black/3 focus-visible:ring-2 focus-visible:outline-hidden",
+        "flex w-full items-stretch gap-3 pl-3 text-left ring-sky-500 duration-150 ring-inset hover:bg-black/3 focus-visible:ring-2 focus-visible:outline-hidden",
         isLocked && "cursor-default",
         isShaking && "animate-shake",
       )}
@@ -71,13 +71,13 @@ const BackgroundRow = ({
       <Check
         weight={isSelected ? "fill" : "regular"}
         className={cn(
-          "size-5 shrink-0",
+          "size-5 shrink-0 self-center",
           isSelected ? "text-sky-500" : "text-gray-400",
         )}
       />
       <span
         className={cn(
-          "flex min-w-0 flex-1 flex-col duration-150",
+          "flex min-w-0 flex-1 flex-col justify-center py-2 duration-150",
           !isSelected && "opacity-60",
         )}
       >
@@ -103,18 +103,16 @@ const BackgroundRow = ({
           {isNudging ? "Keep one background on" : blurb}
         </span>
       </span>
-      {/* As wide as four, so the columns line up when a theme has fewer. */}
+      {/*
+       * As wide as four, so the columns line up when a theme has fewer. Full
+       * bleed: as tall as the row, and up to its right edge.
+       */}
       <span className="flex w-40 shrink-0 justify-end">
-        <span
-          className={cn(
-            "flex overflow-hidden rounded-md duration-150",
-            !isSelected && "opacity-60",
-          )}
-        >
+        <span className={cn("flex duration-150", !isSelected && "opacity-60")}>
           {covers.map((cover) => (
             <span
               key={cover.id}
-              className="h-9 w-10 bg-cover bg-center"
+              className="w-10 bg-cover bg-center"
               style={{
                 backgroundColor: cover.color,
                 backgroundImage: cover.thumbnailUrl

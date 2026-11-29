@@ -139,7 +139,6 @@ const SettingEntryRow = ({ entry, settings, query, onChange }: Props) => {
   }
 
   const isBackgrounds = entry.content === "backgrounds";
-  const backgroundCount = settings.backgrounds.themes.length;
 
   return (
     <SettingRow
@@ -147,11 +146,7 @@ const SettingEntryRow = ({ entry, settings, query, onChange }: Props) => {
       key={entry.id}
       icon={entry.icon}
       title={entry.title}
-      description={
-        isBackgrounds
-          ? `${entry.description} Now showing ${backgroundCount === 0 ? "all of them" : `${backgroundCount} of them`}.`
-          : entry.description
-      }
+      description={entry.description}
       query={query}
       hotkey={hotkeyOf(entry)}
     >
