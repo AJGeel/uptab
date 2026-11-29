@@ -72,7 +72,8 @@ const InfoWidget = ({ className, inert, isSidebar, settingId }: Props) => {
 
   return (
     <WeatherContextMenu
-      className={className}
+      // As wide as what's in it, not the column: so is its right-click area and highlight.
+      className={cn("w-fit", className)}
       inert={inert}
       data-setting={settingId}
       status={status}
