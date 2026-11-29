@@ -1,4 +1,5 @@
 import {
+  BugIcon,
   CalendarDotsIcon,
   CloudSunIcon,
   HouseIcon,
@@ -99,4 +100,8 @@ export const sections: Section[] = [
     }),
   },
   { id: "general", label: "About UpTab", icon: UpTabIcon },
+  // Only while developing: production builds drop it.
+  ...(import.meta.env.VITE_IS_DEV === "true"
+    ? [{ id: "dev", label: "Developer", icon: BugIcon } satisfies Section]
+    : []),
 ];

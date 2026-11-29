@@ -66,6 +66,8 @@ export type CustomEntry = Base & {
     | "about"
     | "backgrounds"
     | "calendarConnection"
+    /** One of the developer tools, told apart by its id. */
+    | "dev"
     | "devEggs"
     | "localPhotos"
     | "location"

@@ -163,41 +163,24 @@ describe("getEnabledThemes", () => {
   });
 
   describe("with known themes", () => {
-    const known = ["holland"];
-
-    it("leaves a theme added since then off", () => {
-      expect(getEnabledThemes(catalogue, [], known)).toEqual(["holland"]);
-    });
-
-    it("uses a new theme once it's turned on", () => {
-      expect(getEnabledThemes(catalogue, ["holland", "safari"], known)).toEqual(
-        ["holland", "safari"],
-      );
-    });
-
-    it("falls back to the known themes, then to any", () => {
-      expect(getEnabledThemes(catalogue, ["removed"], known)).toEqual([
-        "holland",
-      ]);
-      expect(getEnabledThemes(catalogue, [], ["removed"])).toEqual([
+    it("turns on a theme added since then", () => {
+      expect(getEnabledThemes(catalogue, [], ["holland"])).toEqual([
         "holland",
         "safari",
       ]);
     });
 
-    it("never holds back your own photos", () => {
-      const withLocal: Catalogue = {
-        themes: [
-          { id: LOCAL_THEME, name: "My photos", coverImageIds: [] },
-          ...catalogue.themes,
-        ],
-        images: [image("mine", LOCAL_THEME), ...catalogue.images],
-      };
-
-      expect(getEnabledThemes(withLocal, [], known)).toEqual([
-        LOCAL_THEME,
+    it("adds it to the themes the user picked", () => {
+      expect(getEnabledThemes(catalogue, ["holland"], ["holland"])).toEqual([
         "holland",
+        "safari",
       ]);
+    });
+
+    it("leaves a known theme the user didn't pick off", () => {
+      expect(
+        getEnabledThemes(catalogue, ["holland"], ["holland", "safari"]),
+      ).toEqual(["holland"]);
     });
   });
 });

@@ -10,8 +10,8 @@ import { useAccent } from "@/src/hooks/useAccent";
 import { useDebouncedValue } from "@/src/hooks/useDebouncedValue";
 import { useEasterEggs } from "@/src/hooks/useEasterEggs";
 import useKeyPress, { isEditableElement } from "@/src/hooks/useKeyPress";
+import { useNewThemes, useRecordKnownThemes } from "@/src/hooks/useKnownThemes";
 import { useRandomBackground } from "@/src/hooks/useRandomBackground/useRandomBackground";
-import { useRecordKnownThemes } from "@/src/hooks/useRecordKnownThemes";
 import { useSettings } from "@/src/hooks/useSettings";
 import { useTheme } from "@/src/hooks/useTheme";
 import { eggs } from "@/src/services/easterEggs/eggs";
@@ -38,6 +38,8 @@ const Homescreen = () => {
   const activeModal = useModalStore((state) => state.activeModal);
   const { activeBg, onError, browse } = useRandomBackground();
   const egg = useEasterEggs();
+  // Shown on the Backgrounds button until the picker is opened.
+  const hasNewThemes = useNewThemes().length > 0;
   const setActiveModal = useModalStore((state) => state.setActiveModal);
   const settingsSection = useModalStore((state) => state.settingsSection);
   const closeModal = useModalStore((state) => state.closeModal);
@@ -160,7 +162,10 @@ const Homescreen = () => {
               className={cn(
                 // Only the slide away fades: the colours change in one step.
                 "p-6 pb-16 pl-20 text-black transition-[translate,opacity] duration-500",
-                // Text on the photo in either theme, so the weather icon follows: dark on a light photo, white on a dark one.
+                /*
+                 * Text on the photo in either theme, so the weather icon follows: dark on a light photo, white on a dark one.
+                 * @TODO release/2.6.0: prevent layout shift in here. isWhiteText seems to be loaded too late
+                 */
                 isWhiteText
                   ? "[--color-black:oklch(96%_0.006_264)] [--widget-hover:rgb(0_0_0/0.35)] [&_img]:invert"
                   : "[--color-black:#020e2c] dark:[&_img]:invert-0",
@@ -212,13 +217,25 @@ const Homescreen = () => {
                     <CaretLeftIcon className="size-4 drop-shadow-md drop-shadow-scrim/20" />
                   </BarButton>
                   <BarButton
-                    tooltip={egg ? eggTooltip : "Choose backgrounds (B)"}
-                    className="flex items-center gap-2 px-3 text-shadow-md text-shadow-scrim/20 active:scale-95"
+                    tooltip={
+                      egg
+                        ? eggTooltip
+                        : hasNewThemes
+                          ? "New backgrounds to choose from (B)"
+                          : "Choose backgrounds (B)"
+                    }
+                    className="relative flex items-center gap-2 px-3 text-shadow-md text-shadow-scrim/20 active:scale-95"
                     onClick={() =>
                       egg ? showEgg() : setActiveModal(ModalIds.backgrounds)
                     }
                   >
                     Backgrounds
+                    {/* On the corner, so it doesn't push the photo credit along when it appears. */}
+                    {hasNewThemes && !egg && (
+                      <span className="absolute -top-2 -right-2 rounded-full bg-sky-500 px-1.5 text-xs leading-5 font-medium text-white text-shadow-none">
+                        New
+                      </span>
+                    )}
                   </BarButton>
                   <BarButton
                     aria-label="Next background"

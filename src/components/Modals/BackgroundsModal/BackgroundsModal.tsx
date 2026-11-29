@@ -1,5 +1,5 @@
 import { PlusIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 
 import { useBackgroundCatalogue } from "@/src/hooks/queries/useBackgroundCatalogue";
 import { useEggStore } from "@/src/hooks/stores/useEggStore";
@@ -8,7 +8,6 @@ import useKeyPress from "@/src/hooks/useKeyPress";
 import { useSettings } from "@/src/hooks/useSettings";
 import { LOCAL_THEME } from "@/src/services/backgrounds/localPhotos";
 import {
-  getAvailableThemes,
   getEnabledThemes,
   getNewThemes,
 } from "@/src/services/backgrounds/pickDailyImage";
@@ -77,6 +76,45 @@ const BackgroundsModal = () => {
       ? getEnabledThemes(catalogue, settings.backgrounds.themes, knownThemes)
       : [];
   const newThemes = catalogue ? getNewThemes(catalogue, knownThemes) : [];
+  const isOpen = activeModal === Modals.backgrounds;
+  /*
+   * Opening the picker makes new themes known, so the list taken as it opens
+   * keeps their badges for as long as it stays open.
+   */
+  const [opened, setOpened] = useState({ isOpen, newThemes });
+
+  if (opened.isOpen !== isOpen) {
+    setOpened({ isOpen, newThemes: isOpen ? newThemes : opened.newThemes });
+  }
+
+  /*
+   * New themes are on already. Once seen they're no longer new, so a picked
+   * selection takes them in to keep them on. And they're worth a celebration.
+   */
+  const markNewThemesSeen = useEffectEvent(() => {
+    if (newThemes.length === 0) {
+      return;
+    }
+
+    const picked = settings?.backgrounds.themes ?? [];
+
+    void setBackgroundSettings({
+      themes: picked.length > 0 ? selected : [],
+      knownThemes: [...knownThemes, ...newThemes],
+    });
+
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      void import("@/src/services/easterEggs/effects/confetti").then(
+        ({ throwConfetti }) => throwConfetti(),
+      );
+    }
+  });
+
+  useEffect(() => {
+    if (isOpen) {
+      markNewThemesSeen();
+    }
+  }, [isOpen]);
   const localCount =
     themes.find((theme) => theme.id === LOCAL_THEME)?.count ?? 0;
   const photoCount = themes
@@ -109,27 +147,12 @@ const BackgroundsModal = () => {
         : [...selected, id],
     });
 
-  /*
-   * Once the list has been seen, new themes are no longer new. The selection is
-   * saved as it is, so a theme that's now known doesn't switch itself on.
-   */
-  const close = () => {
-    if (activeModal === Modals.backgrounds && newThemes.length > 0) {
-      void setBackgroundSettings({
-        themes: selected,
-        knownThemes: [...knownThemes, ...newThemes],
-      });
-    }
-
-    closeModal();
-  };
-
   useKeyPress(hotkeys.b, () => {
     // An easter egg has the photo: its own modal says so, instead of the picker.
     const modal = activeEgg ? Modals.easterEgg : Modals.backgrounds;
 
     if (activeModal === modal) {
-      close();
+      closeModal();
     } else {
       setActiveModal(modal);
     }
@@ -137,8 +160,8 @@ const BackgroundsModal = () => {
 
   return (
     <Modal
-      isVisible={activeModal === Modals.backgrounds}
-      onClose={close}
+      isVisible={isOpen}
+      onClose={closeModal}
       title="Backgrounds"
       className="max-w-3xl"
       footer={
@@ -161,18 +184,10 @@ const BackgroundsModal = () => {
               <Button
                 label="All backgrounds"
                 variant={buttonVariants.secondary}
-                onClick={() => {
-                  // Today's themes, all of them: themes added later still start off.
-                  const all = getAvailableThemes(catalogue);
-
-                  void setBackgroundSettings({
-                    themes: all,
-                    knownThemes: [...new Set([...knownThemes, ...all])],
-                  });
-                }}
+                onClick={() => void setBackgroundSettings({ themes: [] })}
               />
             )}
-            <Button label="Done" onClick={close} />
+            <Button label="Done" onClick={closeModal} />
           </div>
         </div>
       }
@@ -215,7 +230,7 @@ const BackgroundsModal = () => {
             count={theme.count}
             covers={theme.covers}
             isSelected={selected.includes(theme.id)}
-            isNew={newThemes.includes(theme.id)}
+            isNew={opened.newThemes.includes(theme.id)}
             isLocked={selected.length === 1 && selected[0] === theme.id}
             onClick={() => toggle(theme.id)}
           />

@@ -1,6 +1,9 @@
 import { useEffect, useEffectEvent } from "react";
 
-import { getAvailableThemes } from "@/src/services/backgrounds/pickDailyImage";
+import {
+  getAvailableThemes,
+  getNewThemes,
+} from "@/src/services/backgrounds/pickDailyImage";
 
 import { useBackgroundCatalogue } from "./queries/useBackgroundCatalogue";
 import { useSettings } from "./useSettings";
@@ -8,7 +11,7 @@ import { useSettings } from "./useSettings";
 /**
  * Records the themes there are the first time this runs (a new install, or the
  * update that added it), so the user keeps everything they have now. Themes
- * the catalogue adds after that are opt-in.
+ * the catalogue adds after that are marked new.
  */
 export const useRecordKnownThemes = () => {
   const { data: settings, setBackgroundSettings } = useSettings();
@@ -27,4 +30,14 @@ export const useRecordKnownThemes = () => {
       record();
     }
   }, [needsRecording]);
+};
+
+/** Themes added since the user last opened the picker: on, and marked new. */
+export const useNewThemes = () => {
+  const { data: settings } = useSettings();
+  const { catalogue } = useBackgroundCatalogue();
+
+  return catalogue && settings
+    ? getNewThemes(catalogue, settings.backgrounds.knownThemes)
+    : [];
 };

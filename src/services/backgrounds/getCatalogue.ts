@@ -4,12 +4,15 @@ import { CATALOGUE_URL } from "./catalogueUrl";
 import { parseCatalogue } from "./parseCatalogue";
 import { Catalogue } from "./types";
 
-const STORAGE_KEY = "backgroundCatalogue";
+/** Where the last good catalogue is kept, as it was received. */
+export const CATALOGUE_STORAGE_KEY = "backgroundCatalogue";
 const TIMEOUT_MS = 5000;
 
 /** The last catalogue that was fetched successfully, if any. */
 export const getSavedCatalogue = async (): Promise<Catalogue | null> => {
-  const { [STORAGE_KEY]: saved } = await storage.local.get(STORAGE_KEY);
+  const { [CATALOGUE_STORAGE_KEY]: saved } = await storage.local.get(
+    CATALOGUE_STORAGE_KEY,
+  );
 
   return parseCatalogue(saved) ?? null;
 };
@@ -37,7 +40,7 @@ export const fetchCatalogue = async ({
 
       if (catalogue) {
         // Saved as received, so a newer UpTab can read fields this one drops.
-        await storage.local.set({ [STORAGE_KEY]: raw });
+        await storage.local.set({ [CATALOGUE_STORAGE_KEY]: raw });
 
         return catalogue;
       }

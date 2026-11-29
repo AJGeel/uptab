@@ -60,6 +60,9 @@ const SettingsModal = () => {
   const activeModal = useModalStore((state) => state.activeModal);
   const setActiveModal = useModalStore((state) => state.setActiveModal);
   const closeModal = useModalStore((state) => state.closeModal);
+  const openSettingsSection = useModalStore(
+    (state) => state.openSettingsSection,
+  );
   const requestedSection = useModalStore((state) => state.settingsSection);
   const requestedFocus = useModalStore((state) => state.settingsFocus);
 
@@ -104,6 +107,19 @@ const SettingsModal = () => {
       close();
     } else {
       setActiveModal(Modals.settings);
+    }
+  });
+
+  // Only while developing: the developer tools, like L opens look & feel.
+  useKeyPress(hotkeys.d, () => {
+    if (import.meta.env.VITE_IS_DEV !== "true") {
+      return;
+    }
+
+    if (activeModal === Modals.settings && activeSection === "dev") {
+      close();
+    } else if (!activeModal) {
+      openSettingsSection("dev");
     }
   });
 

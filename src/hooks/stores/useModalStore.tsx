@@ -31,7 +31,9 @@ export type SettingsSection =
   | "weather"
   | "calendar"
   | "appearance"
-  | "general";
+  | "general"
+  /** Development builds only. */
+  | "dev";
 
 type State = {
   activeModal: Modals | null;

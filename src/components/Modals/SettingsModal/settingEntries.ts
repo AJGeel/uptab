@@ -1,4 +1,5 @@
 import { calendarEntries } from "./settingEntriesCalendar";
+import { devEntries } from "./settingEntriesDev";
 import { generalEntries } from "./settingEntriesGeneral";
 import { layoutEntries } from "./settingEntriesLayout";
 import { searchEntries } from "./settingEntriesSearch";
@@ -9,4 +10,5 @@ export const settingEntries: SettingEntry[] = [
   ...searchEntries,
   ...calendarEntries,
   ...generalEntries,
+  ...devEntries,
 ];

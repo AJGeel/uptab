@@ -30,15 +30,21 @@ const HotkeysModal = () => {
       }
     >
       <div className="flex flex-col">
-        {Object.entries(hotkeyDescriptions).map(([key, item]) => (
-          <div
-            key={key}
-            className="mt-2 flex items-center justify-between border-t border-black/20 pt-2 first:mt-0 first:border-t-0"
-          >
-            <p className="text-gray-900">{item.description}</p>
-            <Kbd size="sm">{item.keyDisplay}</Kbd>
-          </div>
-        ))}
+        {Object.entries(hotkeyDescriptions)
+          // The developer tools only exist in dev builds.
+          .filter(
+            ([key]) =>
+              key !== hotkeys.d || import.meta.env.VITE_IS_DEV === "true",
+          )
+          .map(([key, item]) => (
+            <div
+              key={key}
+              className="mt-2 flex items-center justify-between border-t border-black/20 pt-2 first:mt-0 first:border-t-0"
+            >
+              <p className="text-gray-900">{item.description}</p>
+              <Kbd size="sm">{item.keyDisplay}</Kbd>
+            </div>
+          ))}
       </div>
     </Modal>
   );

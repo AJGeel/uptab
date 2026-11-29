@@ -7,7 +7,7 @@ import {
 } from "@/src/services/backgrounds/getCatalogue";
 
 const ONE_HOUR = 60 * 60 * 1000;
-const SAVED_KEY = ["backgroundCatalogue", "saved"];
+export const SAVED_KEY = ["backgroundCatalogue", "saved"];
 const REMOTE_KEY = ["backgroundCatalogue", "remote"];
 
 /**

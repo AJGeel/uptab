@@ -11,17 +11,17 @@ export const getAvailableThemes = (catalogue: Catalogue) =>
     .filter((id) => catalogue.images.some((image) => image.theme === id));
 
 /**
- * Whether a theme was offered to the user already. Themes added to the
- * catalogue later are opt-in. With nothing recorded yet, every theme counts,
- * and the user's own photos always do.
+ * Whether the user has seen a theme in the picker already. With nothing
+ * recorded yet every theme counts, and the user's own photos always do.
  */
 const isKnown = (id: string, knownThemes: string[]) =>
   knownThemes.length === 0 || id === LOCAL_THEME || knownThemes.includes(id);
 
 /**
  * The themes in use: the enabled ones that are still in the catalogue and have
- * photos. With none enabled (the default): every known theme. With none of
- * them left: the known themes, or else every theme.
+ * photos, with none enabled (the default) meaning all of them. Themes added
+ * since the user last opened the picker are on too, whatever they picked. With
+ * none of them left: every theme.
  */
 export const getEnabledThemes = (
   catalogue: Catalogue,
@@ -29,18 +29,15 @@ export const getEnabledThemes = (
   knownThemes: string[] = [],
 ) => {
   const available = getAvailableThemes(catalogue);
-  const known = available.filter((id) => isKnown(id, knownThemes));
-  const enabled =
-    themes.length > 0 ? available.filter((id) => themes.includes(id)) : known;
+  const enabled = available.filter(
+    (id) =>
+      themes.length === 0 || themes.includes(id) || !isKnown(id, knownThemes),
+  );
 
-  if (enabled.length > 0) {
-    return enabled;
-  }
-
-  return known.length > 0 ? known : available;
+  return enabled.length > 0 ? enabled : available;
 };
 
-/** Themes added since the user was last shown the list: off until turned on. */
+/** Themes added since the user last opened the picker: on, and marked new. */
 export const getNewThemes = (catalogue: Catalogue, knownThemes: string[]) =>
   getAvailableThemes(catalogue).filter((id) => !isKnown(id, knownThemes));
 

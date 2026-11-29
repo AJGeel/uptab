@@ -5,6 +5,7 @@ import { Settings } from "@/src/services/settings/types";
 import AboutTab from "./AboutTab";
 import CalendarConnectionRow from "./CalendarConnectionRow";
 import DevEggs from "./DevEggs";
+import DevTools from "./DevTools";
 import LocationTab from "./LocationTab";
 import SettingRow from "./SettingRow";
 import Button, { buttonVariants } from "../../../ui/Button";
@@ -103,6 +104,10 @@ const SettingEntryRow = ({ entry, settings, query, onChange }: Props) => {
 
   if (entry.content === "calendarConnection") {
     return <CalendarConnectionRow entry={entry} query={query} />;
+  }
+
+  if (entry.content === "dev") {
+    return <DevTools entry={entry} query={query} />;
   }
 
   if (entry.content === "devEggs") {

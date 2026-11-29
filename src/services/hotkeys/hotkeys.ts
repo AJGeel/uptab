@@ -9,6 +9,8 @@ export const hotkeys = {
   right: "ArrowRight",
   b: "b",
   l: "l",
+  /** Development builds only. */
+  d: "d",
 } as const;
 
 export const hotkeyDescriptions: Record<Hotkeys, HotkeyDescription> = {
@@ -43,5 +45,9 @@ export const hotkeyDescriptions: Record<Hotkeys, HotkeyDescription> = {
   [hotkeys.l]: {
     keyDisplay: "L",
     description: "Open look & feel",
+  },
+  [hotkeys.d]: {
+    keyDisplay: "D",
+    description: "Open the developer tools (dev builds)",
   },
 };
