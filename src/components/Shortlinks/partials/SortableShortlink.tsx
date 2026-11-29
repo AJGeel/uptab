@@ -44,6 +44,7 @@ const SortableShortlink = ({
     // No dnd-kit `attributes`: they make this wrapper a second tab stop.
     <div
       ref={setNodeRef}
+      data-shortlink-id={item.id}
       className={cn("flex", isActive && "opacity-30")}
       style={{
         gridColumn: `span ${span}`,

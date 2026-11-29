@@ -34,6 +34,7 @@ import { cn } from "@/src/utils";
 
 import EmptyState from "./partials/EmptyState";
 import Shortlink from "./partials/Shortlink";
+import ShortlinksContextMenu from "./partials/ShortlinksContextMenu";
 import SortableShortlink, {
   SIZE_TRANSITION,
 } from "./partials/SortableShortlink";
@@ -150,7 +151,8 @@ const Shortlinks = () => {
   const activeItem = data.find((item) => item.id === activeId);
 
   return (
-    <div
+    <ShortlinksContextMenu
+      shortlinks={data}
       data-setting="sidebar.showShortlinks sidebar.shortlinkColumns"
       className="mt-10 first:mt-0"
     >
@@ -208,7 +210,7 @@ const Shortlinks = () => {
           </SortableContext>
         </DndContext>
       )}
-    </div>
+    </ShortlinksContextMenu>
   );
 };
 
