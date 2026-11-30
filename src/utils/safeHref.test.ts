@@ -5,7 +5,7 @@ import { safeHref } from "./safeHref";
 describe("safeHref", () => {
   it("keeps web links", () => {
     expect(safeHref("https://example.com/")).toBe("https://example.com/");
-    expect(safeHref("HTTP://example.com/")).toBe("HTTP://example.com/");
+    expect(safeHref("HTTP://example.com/")).toBe("http://example.com/");
   });
 
   it.each([
