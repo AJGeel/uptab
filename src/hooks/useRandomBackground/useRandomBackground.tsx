@@ -107,6 +107,7 @@ export const useRandomBackground = () => {
       link: activeBg.link,
       tone: activeBg.tone,
       theme: activeBg.theme,
+      color: activeBg.color,
     },
     onError,
     browse,

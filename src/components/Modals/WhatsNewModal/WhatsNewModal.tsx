@@ -46,7 +46,12 @@ const WhatsNewModal = () => {
       title={title}
       subtitle={released}
       banner={
-        <Banner photoSrc={activeBg?.src} title={title} subtitle={released} />
+        <Banner
+          photoSrc={activeBg?.src}
+          photoColor={activeBg?.color}
+          title={title}
+          subtitle={released}
+        />
       }
       className="max-w-xl"
       footer={
