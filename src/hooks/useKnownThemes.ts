@@ -15,8 +15,9 @@ import { useSettings } from "./useSettings";
  */
 export const useRecordKnownThemes = () => {
   const { data: settings, setBackgroundSettings } = useSettings();
-  const { catalogue } = useBackgroundCatalogue();
-  const available = catalogue ? getAvailableThemes(catalogue) : [];
+  // Not the user's own photos: those can load before the catalogue does.
+  const { remoteCatalogue } = useBackgroundCatalogue();
+  const available = remoteCatalogue ? getAvailableThemes(remoteCatalogue) : [];
   // Offline on the first run there's nothing to record yet: it waits for a catalogue.
   const needsRecording =
     settings?.backgrounds.knownThemes.length === 0 && available.length > 0;

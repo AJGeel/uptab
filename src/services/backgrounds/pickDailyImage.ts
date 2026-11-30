@@ -29,9 +29,14 @@ export const getEnabledThemes = (
   knownThemes: string[] = [],
 ) => {
   const available = getAvailableThemes(catalogue);
+  // Someone who picked only their own photos keeps it that way.
+  const isOnlyLocal =
+    themes.length > 0 && themes.every((id) => id === LOCAL_THEME);
   const enabled = available.filter(
     (id) =>
-      themes.length === 0 || themes.includes(id) || !isKnown(id, knownThemes),
+      themes.length === 0 ||
+      themes.includes(id) ||
+      (!isOnlyLocal && !isKnown(id, knownThemes)),
   );
 
   return enabled.length > 0 ? enabled : available;

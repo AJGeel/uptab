@@ -17,6 +17,10 @@ export const isDeepEqual = (a: unknown, b: unknown): boolean => {
     return false;
   }
 
+  if (Array.isArray(a) && a.length !== (b as unknown[]).length) {
+    return false;
+  }
+
   // Keys set to undefined are left out, as storage leaves them out.
   const keysOf = (value: object) =>
     Object.keys(value).filter(

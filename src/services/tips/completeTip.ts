@@ -42,6 +42,9 @@ export const getCompletedTips = async () =>
   ((await storage.local.get(COMPLETED_KEY))[COMPLETED_KEY] as
     TipId[] | undefined) ?? [];
 
+/** Writes wait for the one before, so tips done at once don't overwrite each other. */
+let saving = Promise.resolve();
+
 /**
  * Someone did what a tip teaches: it's never shown again. Cheap to call on
  * every key press or right-click, as it's saved once per tab at most.
@@ -55,7 +58,8 @@ export const completeTip = (id: TipId) => {
     completed: [...completed, id],
   }));
 
-  void getCompletedTips()
+  saving = saving
+    .then(getCompletedTips)
     .then((saved) =>
       saved.includes(id)
         ? undefined

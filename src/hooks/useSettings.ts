@@ -173,7 +173,17 @@ export const useSettings = () => {
   };
 
   const resetDefaultSettings = async () => {
-    await changeSettings(defaultSettings, "Preferences reset");
+    // The themes seen in the picker aren't a preference: keep them.
+    await changeSettings(
+      {
+        ...defaultSettings,
+        backgrounds: {
+          ...defaultSettings.backgrounds,
+          knownThemes: data?.backgrounds.knownThemes ?? [],
+        },
+      },
+      "Preferences reset",
+    );
   };
 
   return {

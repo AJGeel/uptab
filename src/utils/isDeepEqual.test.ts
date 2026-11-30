@@ -23,4 +23,9 @@ describe("isDeepEqual", () => {
     expect(isDeepEqual({ a: 1 }, { a: 1, b: 2 })).toBe(false);
     expect(isDeepEqual(null, {})).toBe(false);
   });
+
+  it("tells arrays of different lengths apart, undefined items included", () => {
+    expect(isDeepEqual([1, undefined], [1])).toBe(false);
+    expect(isDeepEqual([undefined], [])).toBe(false);
+  });
 });

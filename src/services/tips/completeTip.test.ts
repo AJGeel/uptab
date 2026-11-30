@@ -1,8 +1,34 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("webextension-polyfill", () => ({ storage: { local: {} } }));
+// Async like the real storage, so writes in flight can overlap.
+const saved: Record<string, unknown> = {};
+vi.mock("webextension-polyfill", () => ({
+  storage: {
+    local: {
+      get: async (key: string) => {
+        await Promise.resolve();
+        return { [key]: saved[key] };
+      },
+      set: async (items: Record<string, unknown>) => {
+        await Promise.resolve();
+        Object.assign(saved, items);
+      },
+    },
+  },
+}));
 
-import { tipsDoneBy } from "./completeTip";
+import { completeTip, getCompletedTips, tipsDoneBy } from "./completeTip";
+
+describe("completeTip", () => {
+  it("saves every tip done at once, not just the last", async () => {
+    completeTip("themes");
+    completeTip("hideCards");
+
+    await vi.waitFor(async () =>
+      expect(await getCompletedTips()).toEqual(["themes", "hideCards"]),
+    );
+  });
+});
 
 describe("tipsDoneBy", () => {
   it("counts the dark theme and the rainbow accent", () => {

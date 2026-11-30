@@ -182,6 +182,23 @@ describe("getEnabledThemes", () => {
         getEnabledThemes(catalogue, ["holland"], ["holland", "safari"]),
       ).toEqual(["holland"]);
     });
+
+    it("doesn't turn new themes on for someone with only their own photos", () => {
+      const withLocal: Catalogue = {
+        themes: [
+          { id: LOCAL_THEME, name: "My photos", coverImageIds: [] },
+          ...catalogue.themes,
+        ],
+        images: [
+          { ...catalogue.images[0], id: "mine", theme: LOCAL_THEME },
+          ...catalogue.images,
+        ],
+      };
+
+      expect(getEnabledThemes(withLocal, [LOCAL_THEME], ["holland"])).toEqual([
+        LOCAL_THEME,
+      ]);
+    });
   });
 });
 
