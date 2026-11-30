@@ -16,8 +16,8 @@ import ContextMenu, {
   MenuGroup,
   MenuItem,
   MenuSeparator,
+  MenuToggle,
 } from "../ui/ContextMenu";
-import MenuToggle from "../ui/MenuToggle";
 
 /** The same as in preferences, so the two can't drift apart. */
 const entries = settingEntries.filter(

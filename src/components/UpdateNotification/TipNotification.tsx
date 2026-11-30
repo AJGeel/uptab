@@ -1,5 +1,5 @@
 import { TrophyIcon } from "@phosphor-icons/react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { useEffect, useRef } from "react";
 
 import { useModalStore } from "@/src/hooks/stores/useModalStore";
@@ -61,7 +61,7 @@ const TipNotification = ({ tip, onHide }: Props) => {
       <div className="pointer-events-none absolute inset-0">
         <AnimatePresence>
           {isDone && (
-            <motion.div
+            <m.div
               ref={celebrationRef}
               role="status"
               className="flex size-full items-center gap-3 rounded-2xl bg-sky-500 px-4 text-white"
@@ -71,7 +71,7 @@ const TipNotification = ({ tip, onHide }: Props) => {
               animate={{ opacity: 1, scale: 1 }}
               transition={{ type: "spring", stiffness: 400, damping: 18 }}
             >
-              <motion.span
+              <m.span
                 initial={shouldReduceMotion ? false : { scale: 0, rotate: -45 }}
                 animate={{ scale: 1, rotate: 0 }}
                 transition={{
@@ -82,7 +82,7 @@ const TipNotification = ({ tip, onHide }: Props) => {
                 }}
               >
                 <TrophyIcon weight="fill" className="size-7" />
-              </motion.span>
+              </m.span>
               <p className="leading-tight">
                 <span className="block font-semibold">Tip completed!</span>
                 <span className="text-sm">
@@ -96,7 +96,7 @@ const TipNotification = ({ tip, onHide }: Props) => {
               >
                 See all tips
               </button>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </div>

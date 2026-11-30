@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, Variants } from "motion/react";
+import { AnimatePresence, m, Variants } from "motion/react";
 import {
   HTMLAttributes,
   useEffect,
@@ -98,7 +98,7 @@ export const Background = ({
     >
       <AnimatePresence initial={false}>
         {layers.map((layer) => (
-          <motion.div
+          <m.div
             key={layer.id}
             className="pointer-events-none absolute inset-0 z-0 bg-cover bg-center"
             style={{

@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { m } from "motion/react";
 
 import { Modals, useModalStore } from "@/src/hooks/stores/useModalStore";
 
@@ -14,7 +14,7 @@ type SparkleProps = {
 };
 
 const Sparkle = ({ d, delay }: SparkleProps) => (
-  <motion.path
+  <m.path
     d={d}
     style={{ transformBox: "fill-box", transformOrigin: "center" }}
     animate={{

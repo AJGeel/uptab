@@ -10,8 +10,8 @@ import ContextMenu, {
   MenuItem,
   MenuRadio,
   MenuSeparator,
+  MenuToggle,
 } from "../../ui/ContextMenu";
-import MenuToggle from "../../ui/MenuToggle";
 import { settingEntries } from "../SettingsModal/settingEntries";
 import { SegmentedEntry } from "../SettingsModal/settingsRegistry";
 import { optionLabel, toastTitleOf } from "../SettingsModal/settingsTypes";

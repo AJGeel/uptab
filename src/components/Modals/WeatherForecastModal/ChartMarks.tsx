@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { ReactNode } from "react";
 import {
   usePlotArea,
@@ -35,7 +35,7 @@ type MarkProps = {
  * step with the line and the bars.
  */
 const Mark = ({ x, y, isInstant, children }: MarkProps) => (
-  <motion.g
+  <m.g
     initial={{ opacity: 0, x, y }}
     animate={{ opacity: 1, x, y }}
     exit={{ opacity: 0 }}
@@ -45,7 +45,7 @@ const Mark = ({ x, y, isInstant, children }: MarkProps) => (
     }}
   >
     {children}
-  </motion.g>
+  </m.g>
 );
 
 /** Keeps the top temperature's label inside the chart, as recharts does. */

@@ -4,7 +4,7 @@ import {
   SnowflakeIcon,
   WindIcon,
 } from "@phosphor-icons/react";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { ReactNode, useState } from "react";
 
 import { useSettings } from "@/src/hooks/useSettings";
@@ -63,7 +63,7 @@ const ForecastTooltip = ({ active, point }: ForecastTooltipProps) => {
     Math.round(toDisplayTemperature(celsius, unit));
 
   return (
-    <motion.div
+    <m.div
       initial={false}
       animate={
         active && point
@@ -120,7 +120,7 @@ const ForecastTooltip = ({ active, point }: ForecastTooltipProps) => {
         </Stat>
         <Stat icon={<DropHalfIcon />}>{shown.humidity}%</Stat>
       </div>
-    </motion.div>
+    </m.div>
   );
 };
 

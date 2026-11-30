@@ -1,5 +1,5 @@
 import { CloudSunIcon } from "@phosphor-icons/react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { PropsWithChildren, useState } from "react";
 
 import {
@@ -28,7 +28,7 @@ type Props = {
 };
 
 const Wrapper = ({ children, className }: PropsWithChildren<Props>) => (
-  <motion.div
+  <m.div
     initial={{ opacity: 0, x: -4 }}
     animate={{ opacity: 1, x: 0 }}
     exit={{ opacity: 0, x: -4 }}
@@ -39,7 +39,7 @@ const Wrapper = ({ children, className }: PropsWithChildren<Props>) => (
     className={cn(className)}
   >
     {children}
-  </motion.div>
+  </m.div>
 );
 
 /** A new message each time it shows, as the wrapper around it is new each time. */

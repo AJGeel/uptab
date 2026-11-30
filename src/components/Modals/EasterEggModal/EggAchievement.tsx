@@ -7,7 +7,7 @@ import {
   Icon,
   SnowflakeIcon,
 } from "@phosphor-icons/react";
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 
 import { eggs, EggId } from "@/src/services/easterEggs/eggs";
 
@@ -45,7 +45,7 @@ const EggAchievement = ({ egg }: { egg: EggId }) => {
 
       {/* A shine that sweeps across now and then. */}
       {!motionOff && (
-        <motion.div
+        <m.div
           className="absolute inset-y-0 -left-1/3 w-1/4 -skew-x-12 bg-linear-to-r from-transparent via-white/30 to-transparent"
           animate={{ x: ["0%", "600%"] }}
           transition={{
@@ -59,7 +59,7 @@ const EggAchievement = ({ egg }: { egg: EggId }) => {
       )}
 
       {/* The icon, on a white tile like the buttons in the app, with a check for unlocked. */}
-      <motion.div
+      <m.div
         className="relative shrink-0"
         initial={motionOff ? false : { scale: 0.4, rotate: -12, opacity: 0 }}
         animate={{ scale: 1, rotate: 0, opacity: 1 }}
@@ -72,9 +72,9 @@ const EggAchievement = ({ egg }: { egg: EggId }) => {
         <span className="absolute -right-2 -bottom-2 grid size-7 place-items-center rounded-full bg-sky-500 text-white shadow-md ring-4 ring-white/80">
           <CheckIcon weight="bold" size={14} />
         </span>
-      </motion.div>
+      </m.div>
 
-      <motion.div
+      <m.div
         className="relative min-w-0 text-shadow-md text-shadow-scrim/40"
         initial={motionOff ? false : { opacity: 0, x: -16 }}
         animate={{ opacity: 1, x: 0 }}
@@ -86,7 +86,7 @@ const EggAchievement = ({ egg }: { egg: EggId }) => {
         <p className="mt-1 text-2xl leading-tight font-extrabold">
           {achievement.name}
         </p>
-      </motion.div>
+      </m.div>
     </div>
   );
 };

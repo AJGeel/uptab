@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { useId } from "react";
 
 /** A spiral eye around its centre, a few turns out from the middle. */
@@ -50,7 +50,7 @@ const LogoFace = ({ isDizzy, className }: Props) => {
         {isDizzy ? (
           <>
             {EYES.map(({ x, y }) => (
-              <motion.path
+              <m.path
                 key={x}
                 d={spiral(x, y)}
                 strokeWidth="4.5"

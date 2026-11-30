@@ -21,10 +21,10 @@ import ContextMenu, {
   MenuGroup,
   MenuItem,
   MenuSeparator,
+  MenuStepper,
+  MenuSwatches,
+  MenuToggle,
 } from "../../ui/ContextMenu";
-import MenuStepper from "../../ui/MenuStepper";
-import MenuSwatches from "../../ui/MenuSwatches";
-import MenuToggle from "../../ui/MenuToggle";
 
 const THEME_OPTIONS = THEMES.map(({ id, label }) => ({ value: id, label }));
 

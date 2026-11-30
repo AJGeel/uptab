@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { PropsWithChildren, useEffect, useState } from "react";
 
 import { cn } from "@/src/utils";
@@ -32,7 +32,7 @@ const AnimatedHeight = ({ className, children }: Props) => {
   }, [content]);
 
   return (
-    <motion.div
+    <m.div
       // The first measurement is set straight away; only later changes animate.
       initial={false}
       animate={height === undefined ? undefined : { height }}
@@ -46,7 +46,7 @@ const AnimatedHeight = ({ className, children }: Props) => {
       <div ref={setContent} className="flow-root">
         {children}
       </div>
-    </motion.div>
+    </m.div>
   );
 };
 

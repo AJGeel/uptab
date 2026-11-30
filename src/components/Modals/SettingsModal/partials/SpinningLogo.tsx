@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { useRef, useState } from "react";
 
 import { toast } from "@/src/components/ui/toast";
@@ -60,7 +60,7 @@ const SpinningLogo = () => {
   };
 
   return (
-    <motion.div
+    <m.div
       className="relative shrink-0"
       animate={
         isDizzy && !shouldReduceMotion
@@ -77,7 +77,7 @@ const SpinningLogo = () => {
       >
         <LogoFace isDizzy={isDizzy} className="size-full rounded-2xl" />
       </div>
-    </motion.div>
+    </m.div>
   );
 };
 

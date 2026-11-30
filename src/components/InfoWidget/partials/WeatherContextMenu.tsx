@@ -17,8 +17,8 @@ import ContextMenu, {
   MenuItem,
   MenuRadio,
   MenuSeparator,
+  MenuToggle,
 } from "../../ui/ContextMenu";
-import MenuToggle from "../../ui/MenuToggle";
 
 const UNITS: { value: TemperatureUnit; label: string }[] = [
   { value: "celsius", label: "°C" },
