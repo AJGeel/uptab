@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 
-import { useModalStore } from "@/src/hooks/stores/useModalStore";
+import { Modals, useModalStore } from "@/src/hooks/stores/useModalStore";
+import { useOpenBookmarkSearch } from "@/src/hooks/useOpenBookmarkSearch";
 import { hotkeyDescriptions, hotkeys } from "@/src/services/hotkeys/hotkeys";
 import { Hotkeys } from "@/src/services/hotkeys/types";
 import { Settings } from "@/src/services/settings/types";
@@ -28,6 +29,34 @@ export type Tip = {
 const Key = ({ hotkey }: { hotkey: Hotkeys }) => (
   <Kbd hint={false}>{hotkeyDescriptions[hotkey].keyDisplay}</Kbd>
 );
+
+/** A link in a tip, to where it's about. */
+const TipLink = ({
+  label,
+  onClick,
+}: {
+  label: string;
+  onClick: () => void;
+}) => (
+  <Button variant={buttonVariants.inline} label={label} onClick={onClick} />
+);
+
+const modals = () => useModalStore.getState();
+
+/** To the bookmark search in the sidebar, out of any window it's in. */
+const SearchLink = ({ label }: { label: string }) => {
+  const openBookmarkSearch = useOpenBookmarkSearch();
+
+  return (
+    <TipLink
+      label={label}
+      onClick={() => {
+        modals().setActiveModal(null);
+        openBookmarkSearch();
+      }}
+    />
+  );
+};
 
 const hasBookmarks = ({ settings }: TipContext) =>
   settings.sidebar.showBookmarks;
@@ -94,10 +123,9 @@ export const tips: Tip[] = [
     content: (
       <>
         See which tips you&apos;ve unlocked under{" "}
-        <Button
-          variant={buttonVariants.inline}
+        <TipLink
           label="Tips & tricks in preferences"
-          onClick={() => useModalStore.getState().openSettingsSection("tips")}
+          onClick={() => modals().openSettingsSection("tips")}
         />
         .
       </>
@@ -116,8 +144,9 @@ export const tips: Tip[] = [
     id: "sortCommands",
     content: (
       <>
-        Type <Kbd hint={false}>:</Kbd> in the bookmark search for sort commands,
-        like <Kbd hint={false}>:r</Kbd> for recently visited.
+        Type <Kbd hint={false}>:</Kbd> in{" "}
+        <SearchLink label="the bookmark search" /> for sort commands, like{" "}
+        <Kbd hint={false}>:r</Kbd> for recently visited.
       </>
     ),
     when: hasBookmarks,
@@ -126,8 +155,9 @@ export const tips: Tip[] = [
     id: "searchKeys",
     content: (
       <>
-        Pick a bookmark from the search with <Kbd hint={false}>↑</Kbd>{" "}
-        <Kbd hint={false}>↓</Kbd> and <Kbd hint={false}>Enter</Kbd>.
+        Pick a bookmark from <SearchLink label="the search" /> with{" "}
+        <Kbd hint={false}>↑</Kbd> <Kbd hint={false}>↓</Kbd> and{" "}
+        <Kbd hint={false}>Enter</Kbd>.
       </>
     ),
     when: hasBookmarks,
@@ -151,47 +181,117 @@ export const tips: Tip[] = [
   },
   {
     id: "forecast",
-    content:
-      "Click the weather for a forecast, and hover a day to focus on it.",
+    content: (
+      <>
+        Click{" "}
+        <TipLink
+          label="the weather"
+          onClick={() => modals().openModal(Modals.weather_forecast)}
+        />{" "}
+        for a forecast, and hover a day to focus on it.
+      </>
+    ),
     when: hasWeather,
   },
   {
     id: "locations",
-    content:
-      "Want the weather somewhere else? Add more places under Location in preferences.",
+    content: (
+      <>
+        Want the weather somewhere else? Add more places under{" "}
+        <TipLink
+          label="Location in preferences"
+          onClick={() => modals().openSettingsSection("location", "citySearch")}
+        />
+        .
+      </>
+    ),
     when: hasWeather,
   },
   {
     id: "calendar",
-    content:
-      "Connect your calendar to see your next meeting under the date, with a Join button.",
+    content: (
+      <>
+        <TipLink
+          label="Connect your calendar"
+          onClick={() => modals().openSettingsSection("calendar", "calendar")}
+        />{" "}
+        to see your next meeting under the date, with a Join button.
+      </>
+    ),
     when: ({ isCalendarConnected }) => !isCalendarConnected,
   },
   {
     id: "ownPhotos",
-    content:
-      "Use your own photos as backgrounds: add them under Photos in preferences.",
+    content: (
+      <>
+        Use your own photos as backgrounds: add them in{" "}
+        <TipLink
+          label="Backgrounds"
+          onClick={() => modals().openModal(Modals.backgrounds)}
+        />
+        .
+      </>
+    ),
   },
   {
     id: "themes",
-    content: "Try the dark theme, or the rainbow accent colour 🌈",
+    content: (
+      <>
+        Try the{" "}
+        <TipLink
+          label="dark theme, or the rainbow accent colour"
+          onClick={() => modals().openSettingsSection("appearance")}
+        />{" "}
+        🌈
+      </>
+    ),
     when: ({ settings }) =>
       settings.appearance.theme !== "dark" &&
       settings.appearance.accent !== "rainbow",
   },
   {
     id: "hideCards",
-    content:
-      "Hide what you don't use: every card can be turned off in preferences.",
+    content: (
+      <>
+        Hide what you don&apos;t use: every card can be turned off under{" "}
+        <TipLink
+          label="Sidebar"
+          onClick={() => modals().openSettingsSection("sidebar")}
+        />{" "}
+        and{" "}
+        <TipLink
+          label="Homescreen"
+          onClick={() => modals().openSettingsSection("homescreen")}
+        />{" "}
+        in preferences.
+      </>
+    ),
   },
   {
     id: "searchPreferences",
-    content: "Looking for a setting? Search for it at the top of preferences.",
+    content: (
+      <>
+        Looking for a setting? Search for it at the top of{" "}
+        <TipLink
+          label="preferences"
+          onClick={() => modals().openSettingsSection("general")}
+        />
+        .
+      </>
+    ),
   },
   {
     id: "dizzyLogo",
-    content:
-      "Secret: you clicked the UpTab logo in About until it got dizzy. Poor thing 😵‍💫",
+    content: (
+      <>
+        Secret: you clicked the UpTab logo in{" "}
+        <TipLink
+          label="About UpTab"
+          onClick={() => modals().openSettingsSection("general")}
+        />{" "}
+        until it got dizzy. Poor thing 😵‍💫
+      </>
+    ),
     isSecret: true,
   },
 ];

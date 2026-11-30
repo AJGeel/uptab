@@ -61,6 +61,9 @@ const SettingsModal = () => {
   const activeModal = useModalStore((state) => state.activeModal);
   const setActiveModal = useModalStore((state) => state.setActiveModal);
   const closeModal = useModalStore((state) => state.closeModal);
+  const chooseSettingsSection = useModalStore(
+    (state) => state.chooseSettingsSection,
+  );
   const openSettingsSection = useModalStore(
     (state) => state.openSettingsSection,
   );
@@ -76,7 +79,6 @@ const SettingsModal = () => {
   );
 
   const [query, setQuery] = useState("");
-  const [chosenSection, setChosenSection] = useState<SettingsSection>();
   const [isConfirmingReset, setIsConfirmingReset] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -94,12 +96,10 @@ const SettingsModal = () => {
   const firstMatchingSection = sections.find(
     ({ id }) => (matchCounts?.[id] ?? 0) > 0,
   )?.id;
-  const activeSection =
-    chosenSection ?? requestedSection ?? firstMatchingSection ?? "general";
+  const activeSection = requestedSection ?? firstMatchingSection ?? "general";
 
   const close = () => {
     setQuery("");
-    setChosenSection(undefined);
     closeModal();
   };
 
@@ -125,7 +125,7 @@ const SettingsModal = () => {
   });
 
   const selectSection = (id: SettingsSection) => {
-    setChosenSection(id);
+    chooseSettingsSection(id);
 
     // The sidebar's settings are seen in the sidebar, the homescreen's without it.
     if (id === "sidebar") {

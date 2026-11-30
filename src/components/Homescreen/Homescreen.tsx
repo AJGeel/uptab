@@ -10,6 +10,7 @@ import { useAccent } from "@/src/hooks/useAccent";
 import { useEasterEggs } from "@/src/hooks/useEasterEggs";
 import useKeyPress, { isEditableElement } from "@/src/hooks/useKeyPress";
 import { useNewThemes, useRecordKnownThemes } from "@/src/hooks/useKnownThemes";
+import { useOpenBookmarkSearch } from "@/src/hooks/useOpenBookmarkSearch";
 import { usePhotoTone } from "@/src/hooks/usePhotoTone";
 import { useRandomBackground } from "@/src/hooks/useRandomBackground/useRandomBackground";
 import { useSettings } from "@/src/hooks/useSettings";
@@ -19,7 +20,6 @@ import { hotkeys } from "@/src/services/hotkeys/hotkeys";
 import { completeTip } from "@/src/services/tips/completeTip";
 import { cn } from "@/src/utils";
 
-import { BOOKMARK_SEARCH_ID } from "../Bookmarks/partials/SearchBookmarks";
 import InfoWidget from "../InfoWidget/InfoWidget";
 import BarButton from "./partials/BarButton";
 import PhotoContextMenu from "./partials/PhotoContextMenu";
@@ -59,6 +59,8 @@ const Homescreen = () => {
   const eggTooltip = "You found an easter egg!";
   const showEgg = () => setActiveModal(ModalIds.easterEgg);
 
+  const openBookmarkSearch = useOpenBookmarkSearch();
+
   useKeyPress(hotkeys.backslash, () => {
     completeTip("toggleSidebar");
     void toggleSidebarSetting("isOpen");
@@ -72,19 +74,7 @@ const Homescreen = () => {
     // Or the slash itself would be typed into the box.
     event.preventDefault();
     completeTip("searchBookmarks");
-
-    const focusSearch = () =>
-      document.getElementById(BOOKMARK_SEARCH_ID)?.focus();
-
-    // Already open: focus now, so what's typed right after the slash isn't lost.
-    if (isSidebarOpen) {
-      focusSearch();
-      return;
-    }
-
-    void setSidebarOpen(true);
-    // A closed sidebar can only take focus once it's open and no longer inert.
-    setTimeout(focusSearch, 50);
+    openBookmarkSearch();
   });
 
   // The last step of Esc: with nothing else to close, it closes the sidebar.

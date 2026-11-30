@@ -50,6 +50,8 @@ type Actions = {
     section: SettingsSection,
     focus?: SettingsFocus,
   ) => void;
+  /** Picked in the settings menu: a link opened later still wins over it. */
+  chooseSettingsSection: (section: SettingsSection) => void;
 };
 
 export const useModalStore = create<State & Actions>()((set) => ({
@@ -94,4 +96,6 @@ export const useModalStore = create<State & Actions>()((set) => ({
         trail: next,
       };
     }),
+  chooseSettingsSection: (section) =>
+    set({ settingsSection: section, settingsFocus: null }),
 }));
