@@ -2,6 +2,7 @@ import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { KeyboardEvent, RefObject } from "react";
 
 import { SettingsSection } from "@/src/hooks/stores/useModalStore";
+import { completeTip } from "@/src/services/tips/completeTip";
 import { cn } from "@/src/utils";
 
 import Button, { buttonVariants } from "../../../ui/Button";
@@ -55,7 +56,8 @@ const SettingsNav = ({
   return (
     <div
       onKeyDown={handleKeyDown}
-      className="flex shrink-0 flex-col gap-3 sm:sticky sm:top-0 sm:w-52 sm:self-start"
+      // Side by side, it scrolls apart from the settings (stacked, together). Room for focus rings.
+      className="flex shrink-0 flex-col gap-3 sm:h-full sm:w-54 sm:overflow-y-auto sm:p-1 sm:pb-6"
     >
       <label className="relative block">
         <span className="sr-only">Search settings</span>
@@ -64,7 +66,13 @@ const SettingsNav = ({
           ref={searchRef}
           type="search"
           value={query}
-          onChange={(event) => onQueryChange(event.target.value)}
+          onChange={(event) => {
+            if (event.target.value.trim()) {
+              completeTip("searchPreferences");
+            }
+
+            onQueryChange(event.target.value);
+          }}
           placeholder="Search settings..."
           className="w-full rounded-xl border bg-surface py-2 pr-3 pl-9 shadow-xs ring-sky-500 duration-150 outline-none placeholder:text-gray-500 focus-visible:ring-2 [&::-webkit-search-cancel-button]:hidden"
         />

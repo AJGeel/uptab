@@ -9,6 +9,7 @@ import {
 } from "@/src/services/location/savedLocations";
 import { Place, searchPlaces } from "@/src/services/location/searchPlaces";
 import { LocationSettings } from "@/src/services/location/types";
+import { completeTip } from "@/src/services/tips/completeTip";
 
 /** Lets the settings modal focus the search when it opens. */
 export const CITY_SEARCH_ID = "city-search";
@@ -64,6 +65,7 @@ const AddLocation = ({ location, onChange }: Props) => {
       return;
     }
 
+    completeTip("locations");
     onChange(result.location);
     setQuery("");
     setNotice(undefined);

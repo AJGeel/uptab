@@ -7,6 +7,7 @@ export const defaultSettings: Settings = {
     showShortlinks: true,
     showBookmarks: true,
     showUpdates: true,
+    showTips: true,
     showInfoWidget: true,
     showFeedbackPrompt: true,
     feedbackFrequency: "quarterly",
@@ -17,10 +18,10 @@ export const defaultSettings: Settings = {
     showInfoWidget: true,
     showPhotoCredit: true,
     showBackgroundsButton: true,
-    showPreferencesButton: true,
   },
   backgrounds: {
     themes: [],
+    knownThemes: [],
     photoChange: "daily",
   },
   location: {

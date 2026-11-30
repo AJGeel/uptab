@@ -16,12 +16,7 @@ export type Modals = (typeof Modals)[keyof typeof Modals];
 
 /** Something in the settings modal to focus when it opens, instead of the first field. */
 export type SettingsFocus =
-  | "calendar"
-  | "citySearch"
-  | "disableFun"
-  | "errorReports"
-  | "preferencesButton"
-  | "updateNews";
+  "calendar" | "citySearch" | "disableFun" | "errorReports" | "updateNews";
 
 export type SettingsSection =
   | "sidebar"
@@ -31,7 +26,10 @@ export type SettingsSection =
   | "weather"
   | "calendar"
   | "appearance"
-  | "general";
+  | "tips"
+  | "general"
+  /** Development builds only. */
+  | "dev";
 
 type State = {
   activeModal: Modals | null;
@@ -52,6 +50,8 @@ type Actions = {
     section: SettingsSection,
     focus?: SettingsFocus,
   ) => void;
+  /** Picked in the settings menu: a link opened later still wins over it. */
+  chooseSettingsSection: (section: SettingsSection) => void;
 };
 
 export const useModalStore = create<State & Actions>()((set) => ({
@@ -96,4 +96,6 @@ export const useModalStore = create<State & Actions>()((set) => ({
         trail: next,
       };
     }),
+  chooseSettingsSection: (section) =>
+    set({ settingsSection: section, settingsFocus: null }),
 }));

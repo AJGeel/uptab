@@ -1,15 +1,17 @@
 import { CaretDownIcon } from "@phosphor-icons/react";
-import { lazy, ReactNode, Suspense, useMemo, useState } from "react";
+import { lazy, ReactNode, Suspense, useEffect, useMemo, useState } from "react";
 
 import { useLocationAndWeather } from "@/src/hooks/queries/useLocationAndWeather";
 import { Modals, useModalStore } from "@/src/hooks/stores/useModalStore";
 import { useSettings } from "@/src/hooks/useSettings";
+import { completeTip } from "@/src/services/tips/completeTip";
 import { DEFAULT_EXTRA_FORECAST_DAYS } from "@/src/services/weather/constants";
 import { cn } from "@/src/utils";
 
 import { getForecastMood, pickCloseLabel } from "./closeLabel";
 import DailySummaries from "./DailySummaries";
 import { DailySummary } from "./forecastChartData";
+import ForecastContextMenu from "./ForecastContextMenu";
 import ForecastLayout from "./ForecastLayout";
 import { loadForecastChart } from "./loadForecastChart";
 import AnimatedHeight from "../../ui/AnimatedHeight";
@@ -81,6 +83,12 @@ const WeatherForecastModal = () => {
   const isError = status === "locationError" || status === "weatherError";
   const isVisible = activeModal === Modals.weather_forecast;
 
+  useEffect(() => {
+    if (isVisible) {
+      completeTip("forecast");
+    }
+  }, [isVisible]);
+
   const mood =
     isVisible && weatherData ? getForecastMood(weatherData.hourly) : undefined;
   // A fresh pick each time the modal opens, then stable while it's open.
@@ -128,31 +136,33 @@ const WeatherForecastModal = () => {
         </div>
       }
     >
-      {isError && (
-        <Placeholder days={days}>
-          <p className="text-sm text-red-500">
-            Couldn&apos;t fetch the weather. Check your connection?
-          </p>
-        </Placeholder>
-      )}
+      <ForecastContextMenu settingIds={FORECAST_SETTING_IDS}>
+        {isError && (
+          <Placeholder days={days}>
+            <p className="text-sm text-red-500">
+              Couldn&apos;t fetch the weather. Check your connection?
+            </p>
+          </Placeholder>
+        )}
 
-      {!isError && isPending && (
-        <Placeholder days={days}>
-          <Spinner className="size-8" />
-        </Placeholder>
-      )}
+        {!isError && isPending && (
+          <Placeholder days={days}>
+            <Spinner className="size-8" />
+          </Placeholder>
+        )}
 
-      {!isError && !isPending && weatherData && (
-        <Suspense
-          fallback={
-            <Placeholder days={days}>
-              <Spinner className="size-8" />
-            </Placeholder>
-          }
-        >
-          <ForecastChart hourly={weatherData.hourly} />
-        </Suspense>
-      )}
+        {!isError && !isPending && weatherData && (
+          <Suspense
+            fallback={
+              <Placeholder days={days}>
+                <Spinner className="size-8" />
+              </Placeholder>
+            }
+          >
+            <ForecastChart hourly={weatherData.hourly} />
+          </Suspense>
+        )}
+      </ForecastContextMenu>
     </Modal>
   );
 };

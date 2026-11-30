@@ -26,8 +26,28 @@ export const ActiveHotkeyIndicator = () => {
         return;
       }
 
-      if (Object.values(hotkeys).includes(event.key as Hotkeys)) {
-        setPressedKey(event.key as Hotkeys);
+      // The developer tools only exist in dev builds.
+      if (event.key === hotkeys.d && import.meta.env.VITE_IS_DEV !== "true") {
+        return;
+      }
+
+      // Undo is ⌘Z or Ctrl+Z, and redo with Shift too: Z alone does nothing.
+      const key =
+        event.key.toLowerCase() === hotkeys.undo
+          ? event.shiftKey
+            ? hotkeys.redo
+            : hotkeys.undo
+          : event.key;
+
+      if (
+        (key === hotkeys.undo || key === hotkeys.redo) &&
+        !(event.metaKey || event.ctrlKey)
+      ) {
+        return;
+      }
+
+      if (Object.values(hotkeys).includes(key as Hotkeys)) {
+        setPressedKey(key as Hotkeys);
         setAnimationKey((key) => key + 1);
       }
     };

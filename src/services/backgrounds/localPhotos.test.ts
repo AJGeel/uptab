@@ -5,6 +5,8 @@ import { LOCAL_THEME } from "./localPhotos";
 
 /* The browser's image APIs, which Node doesn't have: a file's text is its size, e.g. "4000x3000". */
 const canvases: { width: number; height: number }[] = [];
+const BLUE = [10, 128, 255, 255];
+let pixel = BLUE;
 
 class FakeCanvas {
   constructor(
@@ -16,7 +18,9 @@ class FakeCanvas {
 
   getContext = () => ({
     drawImage: vi.fn(),
-    getImageData: () => ({ data: [10, 128, 255, 255] }),
+    getImageData: (_x: number, _y: number, w = 1, h = 1) => ({
+      data: Array.from({ length: w * h }, () => pixel).flat(),
+    }),
   });
 
   convertToBlob = () =>
@@ -48,6 +52,7 @@ beforeEach(async () => {
   let now = 1000;
 
   canvases.length = 0;
+  pixel = BLUE;
   vi.stubGlobal("indexedDB", new IDBFactory());
   vi.stubGlobal("OffscreenCanvas", FakeCanvas);
   vi.stubGlobal("createImageBitmap", decode);
@@ -166,6 +171,17 @@ describe("getLocalPhotos", () => {
     expect(second.map((image) => image.sources[0].url)).toEqual(
       first.map((image) => image.sources[0].url),
     );
+  });
+
+  it("detects the text tone from the photo's colour when added", async () => {
+    await photos.addLocalPhotos([photo("a.jpg")]);
+    pixel = [20, 20, 30, 255];
+    await photos.addLocalPhotos([photo("b.jpg")]);
+
+    expect((await photos.getLocalPhotos()).map(({ tone }) => tone)).toEqual([
+      "light",
+      "dark",
+    ]);
   });
 
   it("is empty without photos", async () => {

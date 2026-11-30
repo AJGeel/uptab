@@ -1,3 +1,4 @@
+import { measureTone, widgetRegion } from "./measureTone";
 import { BackgroundImage } from "./types";
 
 /** The theme ID that local photos use, next to the catalogue's themes. */
@@ -14,6 +15,8 @@ type LocalPhoto = {
   addedAt: number;
   width: number;
   color: string;
+  /** Detected when the photo is added. Missing on photos added before tones existed. */
+  tone?: BackgroundImage["tone"];
   image: Blob;
   thumbnail: Blob;
 };
@@ -65,6 +68,9 @@ const resize = async (bitmap: ImageBitmap, maxSize: number) => {
   };
 };
 
+/** Small enough to be quick, big enough to tell a busy corner from a calm one. */
+const TONE_SAMPLE_WIDTH = 240;
+
 /** The photo's average colour, shown while it loads. */
 const getColor = (bitmap: ImageBitmap) => {
   const canvas = new OffscreenCanvas(1, 1);
@@ -74,6 +80,25 @@ const getColor = (bitmap: ImageBitmap) => {
   const [r, g, b] = context?.getImageData(0, 0, 1, 1).data ?? [0, 0, 0];
 
   return `#${[r, g, b].map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+};
+
+/** The text tone for the part of the photo behind the clock and weather. */
+const getTone = (bitmap: ImageBitmap) => {
+  const scale = TONE_SAMPLE_WIDTH / bitmap.width;
+  const canvas = new OffscreenCanvas(
+    TONE_SAMPLE_WIDTH,
+    Math.max(1, Math.round(bitmap.height * scale)),
+  );
+  const context = canvas.getContext("2d");
+
+  context?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const { left, top, width, height } = widgetRegion(
+    canvas.width,
+    canvas.height,
+  );
+  const pixels = context?.getImageData(left, top, width, height).data;
+
+  return pixels ? measureTone(pixels) : "light";
 };
 
 const toLocalPhoto = async (file: File): Promise<LocalPhoto> => {
@@ -91,6 +116,7 @@ const toLocalPhoto = async (file: File): Promise<LocalPhoto> => {
       addedAt: Date.now(),
       width: image.width,
       color: getColor(bitmap),
+      tone: getTone(bitmap),
       image: image.blob,
       thumbnail: thumbnail.blob,
     };
@@ -118,6 +144,8 @@ const toBackgroundImage = (photo: LocalPhoto): BackgroundImage => {
     author: null,
     link: null,
     color: photo.color,
+    // Photos from before tone detection get dark text, as they always did.
+    tone: photo.tone ?? "light",
     sources: [{ width: photo.width, url: url.image }],
     thumbnail: { width: THUMBNAIL_SIZE, url: url.thumbnail },
   };

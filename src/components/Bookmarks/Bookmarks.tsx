@@ -1,17 +1,15 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Bookmarks as BookmarksApi } from "webextension-polyfill";
 
 import { useBookmarkIcons } from "@/src/hooks/queries/useBookmarkIcons";
 import { useBookmarks } from "@/src/hooks/queries/useBookmarks";
 import { useBookmarkVisits } from "@/src/hooks/queries/useBookmarkVisits";
-import {
-  SHORTLINK_QUERY_KEY,
-  useShortlinks,
-} from "@/src/hooks/queries/useShortlinks";
+import { useShortlinks } from "@/src/hooks/queries/useShortlinks";
+import { useAddToShortlinks } from "@/src/hooks/useAddToShortlinks";
 import { useBookmarkMutations } from "@/src/hooks/useBookmarkMutations";
 import { useBookmarkNavigation } from "@/src/hooks/useBookmarkNavigation";
 import { useHistoryAccess } from "@/src/hooks/useHistoryAccess";
+import { useIdle } from "@/src/hooks/useIdle";
 import { usePersistedState } from "@/src/hooks/usePersistedState";
 import { useSettings } from "@/src/hooks/useSettings";
 import { Command } from "@/src/services/bookmarks/commands";
@@ -22,11 +20,14 @@ import {
 } from "@/src/services/bookmarks/sortBookmarks";
 import { getVisitDetail } from "@/src/services/bookmarks/visitDetail";
 import { getVisit } from "@/src/services/bookmarks/visits";
-import { DEFAULT_SEARCH_ENGINE } from "@/src/services/search/searchEngines";
-import { addShortlink } from "@/src/services/shortlinks";
+import {
+  DEFAULT_SEARCH_ENGINE,
+  getSearchEngineLabel,
+} from "@/src/services/search/searchEngines";
 import { cn } from "@/src/utils";
 
 import BookmarkItem from "./partials/BookmarkItem";
+import BookmarksContextMenu from "./partials/BookmarksContextMenu";
 import CommandList from "./partials/CommandList";
 import EditBookmarkModal from "./partials/EditBookmarkModal";
 import NoMatches from "./partials/NoMatches";
@@ -40,8 +41,6 @@ export type BookmarksProps = {
 };
 
 const Bookmarks = ({ displayMode = "NewTab" }: BookmarksProps) => {
-  const queryClient = useQueryClient();
-
   const [sortMode, setSortMode, isSortHydrated] = usePersistedState<SortMode>(
     "bookmarks.sortMode",
     SortModes.Newest,
@@ -62,6 +61,7 @@ const Bookmarks = ({ displayMode = "NewTab" }: BookmarksProps) => {
   const { hasAccess, requestAccess } = useHistoryAccess();
 
   const { isPending, isError, data } = useBookmarks();
+  const isIdle = useIdle();
 
   // A saved visit sort without access (it was revoked) falls back to newest.
   const sortBy =
@@ -107,16 +107,14 @@ const Bookmarks = ({ displayMode = "NewTab" }: BookmarksProps) => {
     setBookmarkToEdit(undefined),
   );
 
-  const addShortlinkMutation = useMutation({
-    mutationFn: addShortlink,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: SHORTLINK_QUERY_KEY });
-    },
-  });
-
-  if (isPending) {
-    return;
-  }
+  const addToShortlinks = useAddToShortlinks();
+  const addBookmarkToShortlinks = async (
+    bookmark: BookmarksApi.BookmarkTreeNode,
+  ) => {
+    if (bookmark.url) {
+      await addToShortlinks({ title: bookmark.title, url: bookmark.url });
+    }
+  };
 
   if (isError) {
     return <p>Couldn&apos;t load your bookmarks.</p>;
@@ -154,8 +152,10 @@ const Bookmarks = ({ displayMode = "NewTab" }: BookmarksProps) => {
     setSearchQuery("");
   };
 
-  // Until the saved choices are in, the list would show the defaults first.
+  // Until the saved choices are in, the list would show the defaults first. On a new tab, the rows also wait for the page to settle: the card keeps its size.
   const isReady =
+    !isPending &&
+    (isIdle || displayMode === "Popup") &&
     isSortHydrated &&
     isSearchHydrated &&
     hasAccess !== undefined &&
@@ -163,12 +163,20 @@ const Bookmarks = ({ displayMode = "NewTab" }: BookmarksProps) => {
     !(isVisitSort(sortBy) && isLoadingVisits);
 
   return (
-    <div
+    <BookmarksContextMenu
       data-setting="sidebar.showBookmarks"
       className={cn(
         "relative mt-10 w-full overflow-hidden rounded-2xl border bg-surface first:mt-0",
         displayMode === "Popup" && "shrink-0 shadow-lg shadow-sky-800/30",
       )}
+      bookmarks={entries}
+      isShortlink={(bookmark) =>
+        !!shortlinks?.some((shortlink) => shortlink.url === bookmark.url)
+      }
+      onEdit={setBookmarkToEdit}
+      onDelete={(bookmark) => deleteMutation.mutate(bookmark.id)}
+      onAddToShortlinks={addBookmarkToShortlinks}
+      canHide={displayMode === "NewTab"}
     >
       <div className="relative flex items-stretch border-b">
         <SearchBookmarks
@@ -207,10 +215,13 @@ const Bookmarks = ({ displayMode = "NewTab" }: BookmarksProps) => {
             engine={searchEngine}
             onEngineChange={(engine) =>
               settings &&
-              updateSettings({
-                ...settings,
-                search: { ...settings.search, engine },
-              })
+              updateSettings(
+                {
+                  ...settings,
+                  search: { ...settings.search, engine },
+                },
+                `Search: ${getSearchEngineLabel(engine)}`,
+              )
             }
           />
         )}
@@ -248,18 +259,7 @@ const Bookmarks = ({ displayMode = "NewTab" }: BookmarksProps) => {
                   handleAddToShortlink={
                     isAlreadyShortlink
                       ? undefined
-                      : async () => {
-                          if (!bookmark.url) {
-                            return;
-                          }
-
-                          await addShortlinkMutation.mutateAsync({
-                            id: crypto.randomUUID(),
-                            url: bookmark.url,
-                            title: bookmark.title,
-                            subtitle: "",
-                          });
-                        }
+                      : () => addBookmarkToShortlinks(bookmark)
                   }
                 />
               );
@@ -293,7 +293,7 @@ const Bookmarks = ({ displayMode = "NewTab" }: BookmarksProps) => {
           setBookmarkToEdit(undefined);
         }}
       />
-    </div>
+    </BookmarksContextMenu>
   );
 };
 

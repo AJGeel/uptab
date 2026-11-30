@@ -1,23 +1,29 @@
 import { Modals, useModalStore } from "@/src/hooks/stores/useModalStore";
 import { hotkeyDescriptions } from "@/src/services/hotkeys/hotkeys";
+import { getSearchEngineLabel } from "@/src/services/search/searchEngines";
 import { Settings } from "@/src/services/settings/types";
 
 import AboutTab from "./AboutTab";
 import CalendarConnectionRow from "./CalendarConnectionRow";
 import DevEggs from "./DevEggs";
+import DevTips from "./DevTips";
+import DevTools from "./DevTools";
 import LocationTab from "./LocationTab";
 import SettingRow from "./SettingRow";
+import TipsTab from "./TipsTab";
 import Button, { buttonVariants } from "../../../ui/Button";
 import SearchEngineSelect from "../../../ui/SearchEngineSelect";
 import SegmentedControl from "../../../ui/SegmentedControl";
 import SwatchesControl from "../../../ui/SwatchesControl";
 import { SettingEntry } from "../settingsRegistry";
+import { optionLabel, toastTitleOf } from "../settingsTypes";
 
 type Props = {
   entry: SettingEntry;
   settings: Settings;
   query: string;
-  onChange: (settings: Settings) => void;
+  /** With a label, the change gets a toast that can undo it. */
+  onChange: (settings: Settings, label?: string) => void;
 };
 
 const hotkeyOf = (entry: SettingEntry) =>
@@ -43,10 +49,14 @@ const SettingEntryRow = ({ entry, settings, query, onChange }: Props) => {
           const to = !entry.get(settings);
 
           if (!entry.confirmChange) {
-            onChange(entry.set(settings, to));
+            onChange(
+              entry.set(settings, to),
+              `${toastTitleOf(entry)} ${to ? "on" : "off"}`,
+            );
             return;
           }
 
+          // Not undone: turning it back on would skip asking first.
           void entry.confirmChange(to).then((isConfirmed) => {
             if (isConfirmed) {
               onChange(entry.set(settings, to));
@@ -72,7 +82,9 @@ const SettingEntryRow = ({ entry, settings, query, onChange }: Props) => {
           disabled={isDisabled}
           value={entry.get(settings)}
           options={entry.options}
-          onValueChange={(value) => onChange(entry.set(settings, value))}
+          onValueChange={(value) =>
+            onChange(entry.set(settings, value), optionLabel(entry, value))
+          }
         />
       </SettingRow>
     );
@@ -91,7 +103,9 @@ const SettingEntryRow = ({ entry, settings, query, onChange }: Props) => {
           ariaLabel={entry.title}
           value={entry.get(settings)}
           swatches={entry.options}
-          onValueChange={(value) => onChange(entry.set(settings, value))}
+          onValueChange={(value) =>
+            onChange(entry.set(settings, value), optionLabel(entry, value))
+          }
         />
       </SettingRow>
     );
@@ -105,12 +119,24 @@ const SettingEntryRow = ({ entry, settings, query, onChange }: Props) => {
     return <CalendarConnectionRow entry={entry} query={query} />;
   }
 
+  if (entry.content === "dev") {
+    return <DevTools entry={entry} query={query} />;
+  }
+
   if (entry.content === "devEggs") {
     return <DevEggs entry={entry} query={query} />;
   }
 
+  if (entry.content === "devTips") {
+    return <DevTips entry={entry} query={query} />;
+  }
+
   if (entry.content === "location") {
     return <LocationTab />;
+  }
+
+  if (entry.content === "tips") {
+    return <TipsTab />;
   }
 
   if (entry.content === "searchEngine") {
@@ -126,7 +152,10 @@ const SettingEntryRow = ({ entry, settings, query, onChange }: Props) => {
         <SearchEngineSelect
           value={settings.search.engine}
           onValueChange={(engine) =>
-            onChange({ ...settings, search: { ...settings.search, engine } })
+            onChange(
+              { ...settings, search: { ...settings.search, engine } },
+              `${toastTitleOf(entry)}: ${getSearchEngineLabel(engine)}`,
+            )
           }
         />
       </SettingRow>
@@ -134,7 +163,6 @@ const SettingEntryRow = ({ entry, settings, query, onChange }: Props) => {
   }
 
   const isBackgrounds = entry.content === "backgrounds";
-  const backgroundCount = settings.backgrounds.themes.length;
 
   return (
     <SettingRow
@@ -142,11 +170,7 @@ const SettingEntryRow = ({ entry, settings, query, onChange }: Props) => {
       key={entry.id}
       icon={entry.icon}
       title={entry.title}
-      description={
-        isBackgrounds
-          ? `${entry.description} Now showing ${backgroundCount === 0 ? "all of them" : `${backgroundCount} of them`}.`
-          : entry.description
-      }
+      description={entry.description}
       query={query}
       hotkey={hotkeyOf(entry)}
     >

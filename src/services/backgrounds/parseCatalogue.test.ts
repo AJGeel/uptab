@@ -32,6 +32,7 @@ describe("parseCatalogue", () => {
           author: "Denise Jans",
           link: null,
           color: "#6b7f94",
+          tone: "light",
           sources: [
             { width: 1920, url: "https://example.com/koppelpoort-1920.webp" },
           ],
@@ -39,6 +40,20 @@ describe("parseCatalogue", () => {
         },
       ],
     });
+  });
+
+  it("reads a dark tone, and treats anything else as light", () => {
+    const tones = (images: unknown[]) =>
+      parseCatalogue(catalogue({ images }))?.images.map(({ tone }) => tone);
+
+    expect(
+      tones([
+        image({ id: "a", tone: "dark" }),
+        image({ id: "b", tone: "light" }),
+        image({ id: "c" }),
+        image({ id: "d", tone: "sepia" }),
+      ]),
+    ).toEqual(["dark", "light", "light", "light"]);
   });
 
   it("reads thumbnails and cover images", () => {
@@ -68,6 +83,20 @@ describe("parseCatalogue", () => {
       { width: 240, url: "https://example.com/koppelpoort-240.webp" },
       null,
     ]);
+  });
+
+  it("reads a theme's blurb, if it has one", () => {
+    const parsed = parseCatalogue(
+      catalogue({
+        themes: [
+          { id: "holland", name: "Holland", blurb: "Windmills, mostly." },
+          { id: "safari", name: "Safari", blurb: 42 },
+        ],
+      }),
+    );
+
+    expect(parsed?.themes[0].blurb).toBe("Windmills, mostly.");
+    expect(parsed?.themes[1].blurb).toBeUndefined();
   });
 
   it("ignores unknown fields", () => {

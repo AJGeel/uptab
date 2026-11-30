@@ -22,12 +22,12 @@ describe("getEggSchedule", () => {
 
   it("has a row for every range, with its own odds", () => {
     expect(of("Sinterklaas")?.rows).toEqual([
-      { dates: "15 Nov–1 Dec", chance: 0.05 },
-      { dates: "2–4 Dec", chance: 0.25 },
-      { dates: "5 Dec", chance: 1 },
+      { dates: "15 Nov–1 Dec", chance: 0.025 },
+      { dates: "2–4 Dec", chance: 0.1 },
+      { dates: "5 Dec", chance: 0.3 },
     ]);
     expect(of("Bevrijdingsdag")?.rows).toEqual([
-      { dates: "5 May", chance: 0.4 },
+      { dates: "5 May", chance: 0.05 },
     ]);
   });
 

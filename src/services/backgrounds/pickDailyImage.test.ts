@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
+import { LOCAL_THEME } from "./localPhotos";
 import {
   getEnabledImages,
   getEnabledThemes,
+  getNewThemes,
   orderImages,
   pickDailyImage,
 } from "./pickDailyImage";
@@ -14,6 +16,7 @@ const image = (id: string, theme = "holland"): BackgroundImage => ({
   author: null,
   link: null,
   color: "#000000",
+  tone: "light",
   sources: [{ width: 1920, url: `https://example.com/${id}.webp` }],
   thumbnail: null,
 });
@@ -157,5 +160,68 @@ describe("getEnabledThemes", () => {
       "holland",
       "safari",
     ]);
+  });
+
+  describe("with known themes", () => {
+    it("turns on a theme added since then", () => {
+      expect(getEnabledThemes(catalogue, [], ["holland"])).toEqual([
+        "holland",
+        "safari",
+      ]);
+    });
+
+    it("adds it to the themes the user picked", () => {
+      expect(getEnabledThemes(catalogue, ["holland"], ["holland"])).toEqual([
+        "holland",
+        "safari",
+      ]);
+    });
+
+    it("leaves a known theme the user didn't pick off", () => {
+      expect(
+        getEnabledThemes(catalogue, ["holland"], ["holland", "safari"]),
+      ).toEqual(["holland"]);
+    });
+
+    it("doesn't turn new themes on for someone with only their own photos", () => {
+      const withLocal: Catalogue = {
+        themes: [
+          { id: LOCAL_THEME, name: "My photos", coverImageIds: [] },
+          ...catalogue.themes,
+        ],
+        images: [
+          { ...catalogue.images[0], id: "mine", theme: LOCAL_THEME },
+          ...catalogue.images,
+        ],
+      };
+
+      expect(getEnabledThemes(withLocal, [LOCAL_THEME], ["holland"])).toEqual([
+        LOCAL_THEME,
+      ]);
+    });
+  });
+});
+
+describe("getNewThemes", () => {
+  const catalogue: Catalogue = {
+    themes: [
+      { id: "holland", name: "Holland", coverImageIds: [] },
+      { id: "safari", name: "Safari", coverImageIds: [] },
+      { id: "empty", name: "Empty", coverImageIds: [] },
+      { id: LOCAL_THEME, name: "My photos", coverImageIds: [] },
+    ],
+    images: [
+      image("windmill"),
+      image("lion", "safari"),
+      image("mine", LOCAL_THEME),
+    ],
+  };
+
+  it("lists themes with photos that aren't known yet", () => {
+    expect(getNewThemes(catalogue, ["holland"])).toEqual(["safari"]);
+  });
+
+  it("has none before any themes are recorded", () => {
+    expect(getNewThemes(catalogue, [])).toEqual([]);
   });
 });

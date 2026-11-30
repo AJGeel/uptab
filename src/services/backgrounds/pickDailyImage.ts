@@ -1,24 +1,58 @@
+import { LOCAL_THEME } from "./localPhotos";
 import { BackgroundImage, Catalogue } from "./types";
 
 /** The photo shown for a stretch of time (`date`: see getPhotoPeriod), stored so arrow-key browsing sticks. */
 export type DailyPick = { date: string; imageId: string };
 
-/**
- * The themes in use: the enabled ones that are still in the catalogue and have
- * photos. With none enabled (the default) or none of them left: every theme.
- */
-export const getEnabledThemes = (catalogue: Catalogue, themes: string[]) => {
-  const available = catalogue.themes
+/** The catalogue's themes that have photos, in catalogue order. */
+export const getAvailableThemes = (catalogue: Catalogue) =>
+  catalogue.themes
     .map((theme) => theme.id)
     .filter((id) => catalogue.images.some((image) => image.theme === id));
-  const enabled = available.filter((id) => themes.includes(id));
+
+/**
+ * Whether the user has seen a theme in the picker already. With nothing
+ * recorded yet every theme counts, and the user's own photos always do.
+ */
+const isKnown = (id: string, knownThemes: string[]) =>
+  knownThemes.length === 0 || id === LOCAL_THEME || knownThemes.includes(id);
+
+/**
+ * The themes in use: the enabled ones that are still in the catalogue and have
+ * photos, with none enabled (the default) meaning all of them. Themes added
+ * since the user last opened the picker are on too, whatever they picked. With
+ * none of them left: every theme.
+ */
+export const getEnabledThemes = (
+  catalogue: Catalogue,
+  themes: string[],
+  knownThemes: string[] = [],
+) => {
+  const available = getAvailableThemes(catalogue);
+  // Someone who picked only their own photos keeps it that way.
+  const isOnlyLocal =
+    themes.length > 0 && themes.every((id) => id === LOCAL_THEME);
+  const enabled = available.filter(
+    (id) =>
+      themes.length === 0 ||
+      themes.includes(id) ||
+      (!isOnlyLocal && !isKnown(id, knownThemes)),
+  );
 
   return enabled.length > 0 ? enabled : available;
 };
 
+/** Themes added since the user last opened the picker: on, and marked new. */
+export const getNewThemes = (catalogue: Catalogue, knownThemes: string[]) =>
+  getAvailableThemes(catalogue).filter((id) => !isKnown(id, knownThemes));
+
 /** Photos from the themes in use (see getEnabledThemes). */
-export const getEnabledImages = (catalogue: Catalogue, themes: string[]) => {
-  const enabled = getEnabledThemes(catalogue, themes);
+export const getEnabledImages = (
+  catalogue: Catalogue,
+  themes: string[],
+  knownThemes: string[] = [],
+) => {
+  const enabled = getEnabledThemes(catalogue, themes, knownThemes);
 
   return catalogue.images.filter((image) => enabled.includes(image.theme));
 };

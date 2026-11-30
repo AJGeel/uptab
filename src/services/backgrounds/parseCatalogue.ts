@@ -19,6 +19,7 @@ const parseTheme = (raw: unknown): CatalogueTheme | undefined =>
     ? {
         id: raw.id,
         name: raw.name,
+        blurb: isString(raw.blurb) ? raw.blurb : undefined,
         coverImageIds: Array.isArray(raw.coverImageIds)
           ? raw.coverImageIds.filter(isString)
           : [],
@@ -45,6 +46,8 @@ const parseImage = (raw: unknown): BackgroundImage | undefined => {
     author: isString(raw.author) ? raw.author : null,
     link: isString(raw.link) ? raw.link : null,
     color: isString(raw.color) ? raw.color : "#000000",
+    // Older catalogues have no tone: their photos were all treated as light.
+    tone: raw.tone === "dark" ? "dark" : "light",
     sources,
     thumbnail: isRendition(raw.thumbnail)
       ? { width: raw.thumbnail.width, url: raw.thumbnail.url }

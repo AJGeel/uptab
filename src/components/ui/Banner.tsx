@@ -4,19 +4,25 @@ import { Background } from "./Background";
 
 type Props = {
   photoSrc?: string;
+  /** The photo's dominant colour, shown while it loads. */
+  photoColor?: string;
   title: string;
   subtitle?: string;
   className?: string;
 };
 
-const Banner = ({ photoSrc, title, subtitle, className }: Props) => (
+const Banner = ({
+  photoSrc,
+  photoColor,
+  title,
+  subtitle,
+  className,
+}: Props) => (
   <Background
     src={photoSrc}
     alt=""
-    className={cn(
-      "flex h-40 flex-col bg-linear-to-b from-sky-500 to-sky-800",
-      className,
-    )}
+    className={cn("flex h-40 flex-col bg-gray-300", className)}
+    style={{ backgroundColor: photoColor }}
   >
     <div className="absolute inset-0 bg-linear-to-t from-scrim/65 via-scrim/15 to-transparent" />
 

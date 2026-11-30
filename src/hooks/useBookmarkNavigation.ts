@@ -11,6 +11,7 @@ import {
 import { Visits } from "@/src/services/bookmarks/visits";
 import { resolveQuery } from "@/src/services/search/resolveQuery";
 import { SearchEngineId } from "@/src/services/search/searchEngines";
+import { completeTip } from "@/src/services/tips/completeTip";
 import { safeHref } from "@/src/utils/safeHref";
 
 type Options = {
@@ -124,6 +125,7 @@ export const useBookmarkNavigation = ({
         event.stopPropagation();
 
         if (activeCommand) {
+          completeTip("sortCommands");
           onRunCommand(activeCommand);
           break;
         }
@@ -132,6 +134,11 @@ export const useBookmarkNavigation = ({
 
         if (!url) {
           break;
+        }
+
+        // Picked with the arrows: saved before this tab goes to the back.
+        if (activeEntry && highlight !== undefined) {
+          completeTip("searchKeys");
         }
 
         // ⌘ or Ctrl: a tab behind this one. Shift: a window.

@@ -5,16 +5,15 @@ import {
   ConfettiIcon,
   ClockIcon,
   CloudSunIcon,
-  HouseIcon,
   InfoIcon,
+  LightbulbIcon,
   MegaphoneIcon,
   PaletteIcon,
-  SidebarSimpleIcon,
   BugBeetleIcon,
   ThermometerIcon,
   ThermometerSimpleIcon,
+  TrophyIcon,
   WindIcon,
-  EggIcon,
 } from "@phosphor-icons/react";
 
 import {
@@ -28,6 +27,26 @@ import { MAX_EXTRA_FORECAST_DAYS } from "@/src/services/weather/constants";
 
 import { asString, field, SettingEntry } from "./settingsTypes";
 
+/** Groups in Weather & date. */
+const UNITS = "Units";
+const FORECAST = "Forecast";
+
+/** The notifications in the top right corner, and what's behind them. */
+export const UPDATES_AND_TIPS = "Updates & tips";
+
+/** Under Updates & tips, and again on top of Tips & tricks. */
+const showTips: SettingEntry = {
+  kind: "switch",
+  id: "sidebar.showTips",
+  section: "general",
+  group: UPDATES_AND_TIPS,
+  ...field("sidebar", "showTips"),
+  title: "Show tips",
+  description: "Now and then, a tip about something UpTab can do.",
+  keywords: ["notification", "hint", "help", "tricks", "shortcuts"],
+  icon: LightbulbIcon,
+};
+
 export const generalEntries: SettingEntry[] = [
   {
     kind: "custom",
@@ -40,29 +59,10 @@ export const generalEntries: SettingEntry[] = [
     icon: CloudSunIcon,
   },
   {
-    kind: "switch",
-    id: "homescreen.showInfoWidget",
-    section: "weather",
-    ...field("homescreen", "showInfoWidget"),
-    title: "Show on homescreen",
-    description: "Weather and the date, floating over your photo.",
-    keywords: ["forecast", "calendar", "widget", "hide", "weather", "date"],
-    icon: HouseIcon,
-  },
-  {
-    kind: "switch",
-    id: "sidebar.showInfoWidget",
-    section: "weather",
-    ...field("sidebar", "showInfoWidget"),
-    title: "Show in sidebar",
-    description: "A peek outside, right in your sidebar.",
-    keywords: ["forecast", "calendar", "widget", "hide", "weather", "date"],
-    icon: SidebarSimpleIcon,
-  },
-  {
     kind: "segmented",
     id: "weather.temperature",
     section: "weather",
+    group: UNITS,
     ...asString(field("units", "temperature"), (value) =>
       value === "fahrenheit" ? "fahrenheit" : "celsius",
     ),
@@ -76,19 +76,10 @@ export const generalEntries: SettingEntry[] = [
     ],
   },
   {
-    kind: "switch",
-    id: "weather.showFeelsLike",
-    section: "weather",
-    ...field("forecast", "showFeelsLike"),
-    title: "Feels like",
-    description: "Adds what it feels like to the forecast's hover card.",
-    keywords: ["apparent", "temperature", "forecast", "tooltip", "chill"],
-    icon: ThermometerSimpleIcon,
-  },
-  {
     kind: "segmented",
     id: "weather.wind",
     section: "weather",
+    group: UNITS,
     ...asString(field("units", "wind"), (value) =>
       value === "mph" ? "mph" : "kmh",
     ),
@@ -105,6 +96,7 @@ export const generalEntries: SettingEntry[] = [
     kind: "segmented",
     id: "time.timeFormat",
     section: "weather",
+    group: UNITS,
     ...asString(field("dateTime", "timeFormat"), (value) =>
       value === "12h" ? "12h" : "24h",
     ),
@@ -121,8 +113,10 @@ export const generalEntries: SettingEntry[] = [
     kind: "segmented",
     id: "time.forecastDays",
     section: "weather",
+    group: FORECAST,
     ...asString(field("dateTime", "forecastDays"), Number),
     title: "Show days ahead",
+    toastTitle: "Days ahead",
     description: "How many days the weather forecast shows, today included.",
     keywords: ["weather", "days", "week", "long", "far ahead", "length"],
     icon: CalendarCheckIcon,
@@ -134,6 +128,17 @@ export const generalEntries: SettingEntry[] = [
         label: String(index + 1),
       }),
     ),
+  },
+  {
+    kind: "switch",
+    id: "weather.showFeelsLike",
+    section: "weather",
+    group: FORECAST,
+    ...field("forecast", "showFeelsLike"),
+    title: "Feels like",
+    description: "Adds what it feels like to the forecast's hover card.",
+    keywords: ["apparent", "temperature", "forecast", "tooltip", "chill"],
+    icon: ThermometerSimpleIcon,
   },
   {
     kind: "segmented",
@@ -191,68 +196,6 @@ export const generalEntries: SettingEntry[] = [
     ],
     icon: ConfettiIcon,
   },
-  // Only while developing: the dev build sets VITE_IS_DEV, and production builds drop this.
-  ...(import.meta.env.VITE_IS_DEV === "true"
-    ? ([
-        {
-          kind: "custom",
-          id: "dev.eggs",
-          section: "appearance",
-          content: "devEggs",
-          title: "(DEV) Play an easter egg",
-          description: "Shows an egg now, whatever the date or the odds.",
-          keywords: ["easter egg", "sinterklaas", "christmas", "debug", "dev"],
-          icon: EggIcon,
-        },
-      ] satisfies SettingEntry[])
-    : []),
-  {
-    kind: "switch",
-    id: "sidebar.showUpdates",
-    section: "appearance",
-    ...field("sidebar", "showUpdates"),
-    title: "Update news",
-    description: "Tells you when UpTab has something new. No spam, promise.",
-    keywords: ["notification", "changelog", "what's new", "release"],
-    icon: BellRingingIcon,
-  },
-  {
-    kind: "segmented",
-    id: "sidebar.feedbackFrequency",
-    section: "appearance",
-    ...asString(field("sidebar", "feedbackFrequency"), (value) =>
-      value === "monthly" || value === "never" ? value : "quarterly",
-    ),
-    title: "Feedback requests",
-    description: "How often UpTab asks what you think.",
-    keywords: ["notification", "survey", "ask", "prompt", "nudge", "often"],
-    icon: MegaphoneIcon,
-    options: [
-      { value: "monthly", label: "Monthly" },
-      { value: "quarterly", label: "3 months" },
-      { value: "never", label: "Never" },
-    ],
-  },
-  {
-    kind: "switch",
-    id: "privacy.errorReporting",
-    section: "appearance",
-    ...field("privacy", "errorReporting"),
-    confirmChange: async (to) => {
-      if (to) {
-        return requestErrorReporting();
-      }
-
-      await revokeErrorReporting();
-
-      return true;
-    },
-    title: "Error reports",
-    description:
-      "Sends a report when UpTab breaks, so bugs get fixed. It never includes page addresses, locations, bookmarks or searches.",
-    keywords: ["crash", "bug", "telemetry", "diagnostics", "privacy", "sentry"],
-    icon: BugBeetleIcon,
-  },
   {
     kind: "custom",
     id: "general.about",
@@ -270,5 +213,68 @@ export const generalEntries: SettingEntry[] = [
       "author",
     ],
     icon: InfoIcon,
+  },
+  {
+    kind: "switch",
+    id: "sidebar.showUpdates",
+    section: "general",
+    group: UPDATES_AND_TIPS,
+    ...field("sidebar", "showUpdates"),
+    title: "Update news",
+    description: "Tells you when UpTab has something new. No spam, promise.",
+    keywords: ["notification", "changelog", "what's new", "release"],
+    icon: BellRingingIcon,
+  },
+  showTips,
+  {
+    kind: "switch",
+    id: "privacy.errorReporting",
+    section: "general",
+    group: UPDATES_AND_TIPS,
+    ...field("privacy", "errorReporting"),
+    confirmChange: async (to) => {
+      if (to) {
+        return requestErrorReporting();
+      }
+
+      await revokeErrorReporting();
+
+      return true;
+    },
+    title: "Error reports",
+    description:
+      "Sends a report when UpTab breaks, so bugs get fixed. It never includes page addresses, locations, bookmarks or searches.",
+    keywords: ["crash", "bug", "telemetry", "diagnostics", "privacy", "sentry"],
+    icon: BugBeetleIcon,
+  },
+  {
+    kind: "segmented",
+    id: "sidebar.feedbackFrequency",
+    section: "general",
+    group: UPDATES_AND_TIPS,
+    ...asString(field("sidebar", "feedbackFrequency"), (value) =>
+      value === "monthly" || value === "never" ? value : "quarterly",
+    ),
+    title: "Feedback requests",
+    description: "How often UpTab asks what you think.",
+    keywords: ["notification", "survey", "ask", "prompt", "nudge", "often"],
+    icon: MegaphoneIcon,
+    options: [
+      { value: "monthly", label: "Monthly" },
+      { value: "quarterly", label: "3 months" },
+      { value: "never", label: "Never" },
+    ],
+  },
+  // Its own id: the row's element id comes from it.
+  { ...showTips, id: "tips.showTips", section: "tips", group: undefined },
+  {
+    kind: "custom",
+    id: "tips.overview",
+    section: "tips",
+    content: "tips",
+    title: "Your tips",
+    description: "The tips you've completed, and how many are left.",
+    keywords: ["achievements", "progress", "unlocked", "completed", "hints"],
+    icon: TrophyIcon,
   },
 ];

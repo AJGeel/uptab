@@ -2,13 +2,21 @@ import { HotkeyDescription, Hotkeys } from "./types";
 
 export const hotkeys = {
   slash: "/",
-  comma: ",",
+  p: "p",
+  /** The same as P: for "menu". */
+  m: "m",
   backslash: "\\",
   questionMark: "?",
   left: "ArrowLeft",
   right: "ArrowRight",
   b: "b",
   l: "l",
+  /** With ⌘ or Ctrl. */
+  undo: "z",
+  /** With ⌘ or Ctrl, and Shift. */
+  redo: "Z",
+  /** Development builds only. */
+  d: "d",
 } as const;
 
 export const hotkeyDescriptions: Record<Hotkeys, HotkeyDescription> = {
@@ -16,9 +24,13 @@ export const hotkeyDescriptions: Record<Hotkeys, HotkeyDescription> = {
     keyDisplay: "/",
     description: "Search your bookmarks",
   },
-  [hotkeys.comma]: {
-    keyDisplay: ",",
-    description: "View/hide the settings menu",
+  [hotkeys.p]: {
+    keyDisplay: "P",
+    description: "View/hide your preferences",
+  },
+  [hotkeys.m]: {
+    keyDisplay: "M",
+    description: "View/hide your preferences",
   },
   [hotkeys.backslash]: {
     keyDisplay: "\\",
@@ -43,5 +55,17 @@ export const hotkeyDescriptions: Record<Hotkeys, HotkeyDescription> = {
   [hotkeys.l]: {
     keyDisplay: "L",
     description: "Open look & feel",
+  },
+  [hotkeys.undo]: {
+    keyDisplay: /Mac/.test(navigator.platform) ? "⌘Z" : "Ctrl+Z",
+    description: "Undo the last change",
+  },
+  [hotkeys.redo]: {
+    keyDisplay: /Mac/.test(navigator.platform) ? "⌘⇧Z" : "Ctrl+Shift+Z",
+    description: "Redo the last undone change",
+  },
+  [hotkeys.d]: {
+    keyDisplay: "D",
+    description: "Open the developer tools (dev builds)",
   },
 };

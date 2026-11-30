@@ -7,9 +7,11 @@ export type SidebarSettings = {
   showShortlinks: boolean;
   showBookmarks: boolean;
   showUpdates: boolean;
+  /** Now and then, a tip about something UpTab can do. */
+  showTips: boolean;
   showInfoWidget: boolean;
   showFeedbackPrompt: boolean;
-  /** How often the feedback ask replaces the update notification. */
+  /** How often UpTab asks for feedback. */
   feedbackFrequency: FeedbackFrequency;
   isOpen: boolean;
   shortlinkColumns: 1 | 2 | 3;
@@ -20,8 +22,6 @@ export type HomescreenSettings = {
   showPhotoCredit: boolean;
   /** The button that opens the backgrounds picker, next to the arrows. */
   showBackgroundsButton: boolean;
-  /** A shortcut to the preferences, in the bottom right corner. */
-  showPreferencesButton: boolean;
 };
 
 export type TemperatureUnit = "celsius" | "fahrenheit";
@@ -46,6 +46,11 @@ export type PhotoChange = "daily" | "sixHours" | "hourly" | "everyTab";
 export type BackgroundSettings = {
   /** Enabled theme IDs from the backgrounds catalogue. Empty: all of them. */
   themes: string[];
+  /**
+   * Themes the user has seen in the picker. Themes the catalogue adds later are
+   * on, and marked new until the picker is opened. Empty until first recorded.
+   */
+  knownThemes: string[];
   /** How long a photo lasts: a day, six hours, an hour, or a new tab. */
   photoChange: PhotoChange;
 };

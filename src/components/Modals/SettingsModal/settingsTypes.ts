@@ -16,7 +16,11 @@ export type Section = {
 type Base = {
   id: string;
   section: SettingsSection;
+  /** A heading inside the section, over the entries that share it. Keep them together. */
+  group?: string;
   title: string;
+  /** Shorter, for toasts, when the title is long or unclear outside its section. */
+  toastTitle?: string;
   description: string;
   /** Other words people may search for. */
   keywords: string[];
@@ -66,10 +70,14 @@ export type CustomEntry = Base & {
     | "about"
     | "backgrounds"
     | "calendarConnection"
+    /** One of the developer tools, told apart by its id. */
+    | "dev"
     | "devEggs"
+    | "devTips"
     | "localPhotos"
     | "location"
-    | "searchEngine";
+    | "searchEngine"
+    | "tips";
 };
 
 export type SettingEntry =
@@ -107,3 +115,18 @@ export const asString = <T>(
   get: (settings) => String(control.get(settings)),
   set: (settings, value) => control.set(settings, parse(value)),
 });
+
+/** What a setting is called in a toast. */
+export const toastTitleOf = (entry: { title: string; toastTitle?: string }) =>
+  entry.toastTitle ?? entry.title;
+
+/** What a choice was changed to, for the toast: "Theme: Dark". */
+export const optionLabel = (
+  entry: {
+    title: string;
+    toastTitle?: string;
+    options: { value: string; label: string }[];
+  },
+  value: string,
+) =>
+  `${toastTitleOf(entry)}: ${entry.options.find((option) => option.value === value)?.label ?? value}`;

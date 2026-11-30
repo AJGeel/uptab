@@ -25,6 +25,7 @@
   --animate-shake: shake 400ms ease-in-out;
   --animate-ripple: ripple 1.8s ease-out infinite;
   --animate-swatch-spin: swatch-spin 6s linear infinite;
+  --animate-page-in: overlayShow 300ms ease-in-out;
 
   @keyframes overlayShow {
     from {

@@ -46,7 +46,12 @@ const WhatsNewModal = () => {
       title={title}
       subtitle={released}
       banner={
-        <Banner photoSrc={activeBg?.src} title={title} subtitle={released} />
+        <Banner
+          photoSrc={activeBg?.src}
+          photoColor={activeBg?.color}
+          title={title}
+          subtitle={released}
+        />
       }
       className="max-w-xl"
       footer={
@@ -63,7 +68,7 @@ const WhatsNewModal = () => {
             <span aria-hidden>·</span>
             <button
               className="underline duration-150 hover:no-underline"
-              onClick={() => openSettingsSection("appearance", "updateNews")}
+              onClick={() => openSettingsSection("general", "updateNews")}
             >
               Hide these?
             </button>

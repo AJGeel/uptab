@@ -31,6 +31,24 @@ describe("useModalStore", () => {
     expect(store().activeModal).toBeNull();
   });
 
+  it("follows a link to another section, after one was picked in the menu", () => {
+    store().setActiveModal(Modals.settings);
+    store().chooseSettingsSection("tips");
+    store().openSettingsSection("location", "citySearch");
+
+    expect(store().settingsSection).toBe("location");
+    expect(store().settingsFocus).toBe("citySearch");
+  });
+
+  it("forgets the section picked once the settings close", () => {
+    store().setActiveModal(Modals.settings);
+    store().chooseSettingsSection("tips");
+    store().closeModal();
+    store().setActiveModal(Modals.settings);
+
+    expect(store().settingsSection).toBeNull();
+  });
+
   it("closes outright when nothing opened it", () => {
     store().setActiveModal(Modals.backgrounds);
     store().closeModal();

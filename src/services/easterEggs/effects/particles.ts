@@ -61,7 +61,10 @@ const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
  * onto it. It only runs while there is something to draw. Drawn on a plain
  * canvas, so there are no workers for Firefox's extension policy to block.
  */
-export const createParticles = () => {
+export const createParticles = ({
+  /** Over the page and under the modals by default. */
+  zIndex = 10,
+} = {}) => {
   const canvas = document.createElement("canvas");
   const painter = createPainter(canvas);
   const pieces: Piece[] = [];
@@ -74,8 +77,7 @@ export const createParticles = () => {
     width: "100%",
     height: "100%",
     pointerEvents: "none",
-    // Over the page, under the modals.
-    zIndex: "10",
+    zIndex: String(zIndex),
   });
   document.body.appendChild(canvas);
   painter.resize();

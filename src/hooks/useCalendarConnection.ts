@@ -9,6 +9,7 @@ import {
   CalendarConnection,
   getConnection,
 } from "@/src/services/calendar/providers";
+import { completeTip } from "@/src/services/tips/completeTip";
 
 const CONNECTION_QUERY_KEY = ["calendar", "connection"] as const;
 
@@ -35,6 +36,7 @@ export const useCalendarConnection = () => {
   const connect = (url: string) =>
     connectCalendar(url).then((isGranted) => {
       if (isGranted) {
+        completeTip("calendar");
         queryClient.setQueryData(
           CONNECTION_QUERY_KEY,
           getConnection(url) ?? null,

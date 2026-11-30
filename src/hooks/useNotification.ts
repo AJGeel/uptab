@@ -1,6 +1,9 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useMemo } from "react";
 
+import { tips } from "@/src/components/UpdateNotification/tips";
+import { useNotificationStore } from "@/src/hooks/stores/useNotificationStore";
+import { getCalendarUrl } from "@/src/services/calendar/calendarConnection";
 import {
   getErrorReportsNudgedAt,
   isErrorReportsNudgeDue,
@@ -11,20 +14,19 @@ import {
   isFeedbackDue,
   setFeedbackAsked,
 } from "@/src/services/feedbackPrompt/feedbackSchedule";
+import { Settings } from "@/src/services/settings/types";
+import { getCompletedTips, TipId } from "@/src/services/tips/completeTip";
 import {
-  NotificationKind,
-  getSessionNotification,
-  setSessionNotification,
-} from "@/src/services/notificationSession";
-import { FeedbackFrequency } from "@/src/services/settings/types";
+  getNextTip,
+  getTipHistory,
+  isTipTab,
+  setTipShown,
+  TipHistory,
+} from "@/src/services/tips/tipSchedule";
 import { getUpdateNotification } from "@/src/services/updateNotification/getUpdateNotification";
 import { setUpdateNotification } from "@/src/services/updateNotification/setUpdateNotification";
 
-type Options = {
-  showUpdates: boolean;
-  feedbackFrequency: FeedbackFrequency;
-  isErrorReportingOn: boolean;
-};
+export type NotificationKind = "update" | "errorReports" | "feedback" | "tip";
 
 const queryKey = ["notification"];
 
@@ -32,122 +34,170 @@ type NotificationData = {
   hasUpdate: boolean;
   feedback: Awaited<ReturnType<typeof getFeedbackHistory>>;
   errorReportsNudgedAt: Awaited<ReturnType<typeof getErrorReportsNudgedAt>>;
-  sessionKind: NotificationKind | undefined;
+  tips: TipHistory;
+  tipsCompleted: TipId[];
+  /** For the tip about connecting one. */
+  isCalendarConnected: boolean;
 };
 
-/** What decides which notification shows. Shared, so hiding it in one place hides it everywhere. */
+/** What decides which notifications show. Shared, so hiding one in one place hides it everywhere. */
 export const useNotificationData = () =>
   useQuery({
     queryKey,
-    queryFn: async () => {
-      const feedback = await getFeedbackHistory();
-
-      return {
-        hasUpdate: !!(await getUpdateNotification()).newUpdate,
-        feedback,
-        errorReportsNudgedAt: await getErrorReportsNudgedAt(),
-        sessionKind: await getSessionNotification(),
-      };
-    },
+    queryFn: async (): Promise<NotificationData> => ({
+      hasUpdate: !!(await getUpdateNotification()).newUpdate,
+      feedback: await getFeedbackHistory(),
+      errorReportsNudgedAt: await getErrorReportsNudgedAt(),
+      tips: await getTipHistory(),
+      tipsCompleted: await getCompletedTips(),
+      isCalendarConnected: !!(await getCalendarUrl()),
+    }),
     staleTime: Infinity,
     networkMode: "always",
   });
 
-/** Ends the update notification, for the Close button and for reading the notes. */
+/** Ends a notification: here straight away, and saved for the next tabs. A tip isn't: it ends with its tab. */
+const hideNotification = (
+  queryClient: QueryClient,
+  kind: Exclude<NotificationKind, "tip">,
+) => {
+  const now = Date.now();
+
+  queryClient.setQueryData<NotificationData>(
+    queryKey,
+    (data) =>
+      data && {
+        ...data,
+        hasUpdate: kind === "update" ? false : data.hasUpdate,
+        errorReportsNudgedAt:
+          kind === "errorReports" ? now : data.errorReportsNudgedAt,
+        feedback:
+          kind === "feedback"
+            ? { ...data.feedback, askedAt: now }
+            : data.feedback,
+      },
+  );
+
+  if (kind === "update") {
+    setUpdateNotification(false);
+  } else if (kind === "errorReports") {
+    void setErrorReportsNudged();
+  } else {
+    void setFeedbackAsked();
+  }
+};
+
+/** Ends the update notification, for reading the notes. */
 export const useDismissUpdate = () => {
   const queryClient = useQueryClient();
 
-  return () => {
-    queryClient.setQueryData<NotificationData>(
-      queryKey,
-      (data) => data && { ...data, hasUpdate: false },
-    );
-    setUpdateNotification(false);
-  };
+  return () => hideNotification(queryClient, "update");
 };
 
-/** In the order they're shown: only the first one that's due gets its turn. */
-const PRIORITY: NotificationKind[] = ["update", "errorReports", "feedback"];
+/** In the order they're stacked, the first on top. */
+const PRIORITY: NotificationKind[] = [
+  "update",
+  "errorReports",
+  "feedback",
+  "tip",
+];
+
+/** At most this many in a tab. */
+const MAX_SHOWN = 2;
 
 /**
- * The one notification this browser session shows: an update, a nudge about
- * error reports, or else a feedback ask. The first one shown locks out the
- * others until the browser restarts, and keeps showing in new tabs until it's
- * closed. What's pending is read once, so closing one doesn't bring up another.
+ * The notifications this tab shows: an update, a nudge about error reports,
+ * a feedback ask and, in about one tab in four, a tip. All but the tip keep
+ * showing in new tabs until they're closed; the tips take turns. Picked once,
+ * when the tab opens: closing one doesn't bring up the next, and one that
+ * comes due later waits for the next tab.
  */
-export const useNotification = ({
-  showUpdates,
-  feedbackFrequency,
-  isErrorReportingOn,
-}: Options) => {
+export const useNotifications = (settings: Settings) => {
   const queryClient = useQueryClient();
-  const dismissUpdate = useDismissUpdate();
-
   const { data } = useNotificationData();
 
-  const isDue = (kind: NotificationKind) => {
+  const nextTip = useMemo(
+    () =>
+      data &&
+      getNextTip(
+        tips.filter(({ isSecret }) => !isSecret),
+        { shown: data.tips, completed: data.tipsCompleted },
+        {
+          settings,
+          isCalendarConnected: data.isCalendarConnected,
+        },
+      ),
+    [data, settings],
+  );
+
+  const due = useMemo(() => {
     if (!data) {
-      return false;
+      return undefined;
     }
 
-    if (kind === "update") {
-      return showUpdates && data.hasUpdate;
-    }
+    const isDue = (kind: NotificationKind) => {
+      if (kind === "update") {
+        return settings.sidebar.showUpdates && data.hasUpdate;
+      }
 
-    if (kind === "errorReports") {
-      return isErrorReportsNudgeDue({
-        nudgedAt: data.errorReportsNudgedAt,
-        firstSeenAt: data.feedback.firstSeenAt,
-        isEnabled: isErrorReportingOn,
-      });
-    }
+      if (kind === "errorReports") {
+        return isErrorReportsNudgeDue({
+          nudgedAt: data.errorReportsNudgedAt,
+          firstSeenAt: data.feedback.firstSeenAt,
+          isEnabled: settings.privacy.errorReporting,
+        });
+      }
 
-    return isFeedbackDue(data.feedback, feedbackFrequency);
-  };
+      if (kind === "feedback") {
+        return isFeedbackDue(data.feedback, settings.sidebar.feedbackFrequency);
+      }
 
-  const getKind = () => {
-    if (data?.sessionKind) {
-      return isDue(data.sessionKind) ? data.sessionKind : null;
-    }
+      return settings.sidebar.showTips && isTipTab && !!nextTip;
+    };
 
-    return PRIORITY.find(isDue) ?? null;
-  };
+    return PRIORITY.filter(isDue);
+  }, [data, settings, nextTip]);
 
-  const kind = getKind();
+  const picked = useNotificationStore((state) => state.picked);
+  const setPicked = useNotificationStore((state) => state.setPicked);
+  const closeTip = useNotificationStore((state) => state.closeTip);
+  const isTipForced = useNotificationStore((state) => state.isTipForced);
 
-  // The first one to show is the one for the rest of the session.
   useEffect(() => {
-    if (kind && data && !data.sessionKind) {
-      void setSessionNotification(kind);
-      queryClient.setQueryData(queryKey, { ...data, sessionKind: kind });
+    if (due && !picked) {
+      const tipOnly: NotificationKind[] = nextTip ? ["tip"] : [];
+      const kinds = isTipForced ? tipOnly : due.slice(0, MAX_SHOWN);
+      const tipId = kinds.includes("tip") ? nextTip?.id : undefined;
+
+      setPicked({ kinds, tipId });
+
+      // Shown is what counts, closed or not: the next tab gets the next one.
+      if (tipId) {
+        void setTipShown(tipId);
+      }
     }
-  }, [kind, data, queryClient]);
+  }, [due, picked, setPicked, nextTip, isTipForced]);
 
-  const onHide = () => {
-    if (!data || !kind) {
-      return;
-    }
+  const kinds = useMemo(
+    () =>
+      picked?.kinds.filter((kind) =>
+        // The tip picked stays until it's closed, whichever tip is next.
+        kind === "tip"
+          ? settings.sidebar.showTips && !picked.isTipClosed
+          : due?.includes(kind),
+      ) ?? [],
+    [picked, due, settings],
+  );
 
-    const now = Date.now();
+  const hide = useCallback(
+    (kind: NotificationKind) =>
+      kind === "tip" ? closeTip() : hideNotification(queryClient, kind),
+    [queryClient, closeTip],
+  );
 
-    queryClient.setQueryData(queryKey, {
-      ...data,
-      errorReportsNudgedAt:
-        kind === "errorReports" ? now : data.errorReportsNudgedAt,
-      feedback:
-        kind === "feedback"
-          ? { ...data.feedback, askedAt: now }
-          : data.feedback,
-    });
-
-    if (kind === "update") {
-      dismissUpdate();
-    } else if (kind === "errorReports") {
-      void setErrorReportsNudged();
-    } else {
-      void setFeedbackAsked();
-    }
+  return {
+    kinds,
+    tip: tips.find(({ id }) => id === picked?.tipId),
+    hide,
   };
-
-  return { kind, onHide };
 };

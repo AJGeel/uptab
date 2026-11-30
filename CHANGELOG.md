@@ -2,6 +2,24 @@
 
 UpTab adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [V2.6.0] — 2026-11-30
+
+### ✨ Added
+
+- Dark backgrounds get light widgets, so they stay easy to read.
+- Right-click shortlinks, bookmarks, weather or background for quick actions.
+- Changed something by accident? Undo it with <kbd>⌘</kbd> <kbd>Z</kbd>, and redo with <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>Z</kbd>.
+- Tips to get more out of UpTab, with a small reward for each one you try.
+
+### ♻️ Changed
+
+- A faster new tab: 29% less to load, and your photo appears nearly 3× sooner.
+- Tidier preferences, grouped by what they do.
+
+### 🐛 Fixed
+
+- Widgets no longer flicker colour while the page loads.
+
 ## [V2.5.1] — 2026-11-27
 
 ### ✨ Added

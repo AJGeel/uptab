@@ -5,12 +5,14 @@ import { useSettings } from "./useSettings";
 import { startEffect } from "../services/easterEggs/effects";
 import { Effect } from "../services/easterEggs/effects/types";
 import { eggs, pickEgg } from "../services/easterEggs/eggs";
+import { registerTabOpen } from "../services/easterEggs/rapidOpens";
+import { completeTip } from "../services/tips/completeTip";
 
 const INTERACTIVE_ELEMENTS =
   "a, button, input, textarea, select, label, summary, [role]:not([role=img])";
 
 /**
- * Rolls once per tab for a holiday egg, and sets the title for it. Nothing
+ * Rolls once per tab for a holiday egg (unless tabs are opening in quick succession, see registerTabOpen), and sets the title for it. Nothing
  * happens for people who don't like fun. Returns the egg, if there is one.
  */
 export const useEasterEggs = () => {
@@ -20,6 +22,11 @@ export const useEasterEggs = () => {
   // Rolled once, so settings changing later doesn't re-roll the dice.
   const [rolled] = useState(() => {
     const roll = Math.random();
+
+    // Refreshing for an egg gets nothing, the cheeky title included.
+    if (registerTabOpen()) {
+      return { egg: undefined, isCheeky: false };
+    }
 
     return {
       egg: pickEgg(new Date(), roll),
@@ -46,8 +53,13 @@ export const useEasterEggs = () => {
   useEffect(() => {
     setActiveEgg(egg);
 
+    // One forced from the developer tools wasn't found.
+    if (egg && !forced) {
+      completeTip("holidayEgg");
+    }
+
     return () => setActiveEgg(undefined);
-  }, [egg, setActiveEgg]);
+  }, [egg, forced, setActiveEgg]);
 
   // The particles of the egg, for as long as it plays.
   useEffect(() => {

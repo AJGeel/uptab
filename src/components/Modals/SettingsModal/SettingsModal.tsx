@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 
 import {
   Modals,
@@ -12,6 +12,8 @@ import { useSettings } from "@/src/hooks/useSettings";
 import { hotkeys } from "@/src/services/hotkeys/hotkeys";
 
 import { CITY_SEARCH_ID } from "./partials/AddLocation";
+import GroupHeading from "./partials/GroupHeading";
+import SectionHeading from "./partials/SectionHeading";
 import SettingEntryRow from "./partials/SettingEntryRow";
 import { SETTING_ROW_ID_PREFIX } from "./partials/SettingRow";
 import SettingsNav from "./partials/SettingsNav";
@@ -30,7 +32,6 @@ const FOCUSED_SETTING_ROWS: Partial<Record<SettingsFocus, string>> = {
   calendar: "calendar.connection",
   disableFun: "appearance.disableFun",
   errorReports: "privacy.errorReporting",
-  preferencesButton: "homescreen.showPreferencesButton",
   updateNews: "sidebar.showUpdates",
 };
 
@@ -60,6 +61,12 @@ const SettingsModal = () => {
   const activeModal = useModalStore((state) => state.activeModal);
   const setActiveModal = useModalStore((state) => state.setActiveModal);
   const closeModal = useModalStore((state) => state.closeModal);
+  const chooseSettingsSection = useModalStore(
+    (state) => state.chooseSettingsSection,
+  );
+  const openSettingsSection = useModalStore(
+    (state) => state.openSettingsSection,
+  );
   const requestedSection = useModalStore((state) => state.settingsSection);
   const requestedFocus = useModalStore((state) => state.settingsFocus);
 
@@ -72,7 +79,6 @@ const SettingsModal = () => {
   );
 
   const [query, setQuery] = useState("");
-  const [chosenSection, setChosenSection] = useState<SettingsSection>();
   const [isConfirmingReset, setIsConfirmingReset] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -90,16 +96,14 @@ const SettingsModal = () => {
   const firstMatchingSection = sections.find(
     ({ id }) => (matchCounts?.[id] ?? 0) > 0,
   )?.id;
-  const activeSection =
-    chosenSection ?? requestedSection ?? firstMatchingSection ?? sections[0].id;
+  const activeSection = requestedSection ?? firstMatchingSection ?? "general";
 
   const close = () => {
     setQuery("");
-    setChosenSection(undefined);
     closeModal();
   };
 
-  useKeyPress(hotkeys.comma, () => {
+  useKeyPress([hotkeys.p, hotkeys.m], () => {
     if (activeModal === Modals.settings) {
       close();
     } else {
@@ -107,8 +111,21 @@ const SettingsModal = () => {
     }
   });
 
+  // Only while developing: the developer tools, like L opens look & feel.
+  useKeyPress(hotkeys.d, () => {
+    if (import.meta.env.VITE_IS_DEV !== "true") {
+      return;
+    }
+
+    if (activeModal === Modals.settings && activeSection === "dev") {
+      close();
+    } else if (!activeModal) {
+      openSettingsSection("dev");
+    }
+  });
+
   const selectSection = (id: SettingsSection) => {
-    setChosenSection(id);
+    chooseSettingsSection(id);
 
     // The sidebar's settings are seen in the sidebar, the homescreen's without it.
     if (id === "sidebar") {
@@ -139,27 +156,28 @@ const SettingsModal = () => {
         aria-label={section.label}
         className="mb-6 scroll-mt-0 last:mb-0"
       >
-        <div className="mb-1 flex items-center justify-between gap-2 px-3">
-          <h2 className="text-sm font-semibold tracking-wide text-gray-500 uppercase">
-            {section.label}
-          </h2>
-          {canReset && section.reset && settings && (
-            <Button
-              label="Reset"
-              variant={buttonVariants.inline}
-              className="text-sm"
-              onClick={() => updateSettings(section.reset!(settings))}
+        <SectionHeading
+          label={section.label}
+          onReset={
+            canReset && section.reset
+              ? () =>
+                  updateSettings(
+                    section.reset!(settings),
+                    `${section.label} reset`,
+                  )
+              : undefined
+          }
+        />
+        {entries.map((entry, index) => (
+          <Fragment key={entry.id}>
+            <GroupHeading entry={entry} previous={entries[index - 1]} />
+            <SettingEntryRow
+              entry={entry}
+              settings={settings}
+              query={query}
+              onChange={updateSettings}
             />
-          )}
-        </div>
-        {entries.map((entry) => (
-          <SettingEntryRow
-            key={entry.id}
-            entry={entry}
-            settings={settings}
-            query={query}
-            onChange={updateSettings}
-          />
+          </Fragment>
         ))}
       </section>
     );
@@ -208,9 +226,10 @@ const SettingsModal = () => {
       }}
       title="Edit Preferences"
       className="h-[min(39rem,calc(100dvh-2rem))] w-[calc(100vw-2rem)] max-w-208"
+      scrollsItself
     >
       {!!settings && (
-        <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:gap-6">
+        <div className="mt-3 flex h-[calc(100%-0.75rem)] flex-col gap-4 overflow-y-auto pr-6 pb-6 pl-1 sm:flex-row sm:gap-4 sm:overflow-visible sm:p-0">
           <SettingsNav
             sections={sections}
             activeSection={activeSection}
@@ -222,7 +241,7 @@ const SettingsModal = () => {
             onResetEverything={() => setIsConfirmingReset(true)}
           />
 
-          <div className="min-w-0 grow">
+          <div className="min-w-0 grow sm:h-full sm:scrollbar-gutter-stable sm:overflow-y-auto sm:p-1 sm:pr-6 sm:pb-6">
             {isSearching && matches.length === 0 && (
               <p className="px-3 py-1.5 text-gray-600">
                 Nothing matches that. Try another word?
