@@ -25,7 +25,11 @@ export type TipId =
   | "hideCards"
   | "searchPreferences"
   | "viewTips"
-  | "dizzyLogo";
+  | "dizzyLogo"
+  | "preferences"
+  | "photoChange"
+  | "switchLocation"
+  | "holidayEgg";
 
 const COMPLETED_KEY = "tipsCompleted";
 
@@ -66,6 +70,10 @@ const NOT_CARDS = ["showUpdates", "showTips"];
 /** The tips a change of settings carries out: a dark theme, a card turned off. */
 export const tipsDoneBy = (changes: SettingChange[]) =>
   changes.flatMap(({ group, key, to }): TipId[] => {
+    if (group === "backgrounds" && key === "photoChange") {
+      return ["photoChange"];
+    }
+
     if (
       group === "appearance" &&
       ((key === "theme" && to === "dark") ||

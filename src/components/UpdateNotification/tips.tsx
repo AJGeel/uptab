@@ -1,13 +1,11 @@
 import { ReactNode } from "react";
 
 import { Modals, useModalStore } from "@/src/hooks/stores/useModalStore";
-import { useOpenBookmarkSearch } from "@/src/hooks/useOpenBookmarkSearch";
-import { hotkeyDescriptions, hotkeys } from "@/src/services/hotkeys/hotkeys";
-import { Hotkeys } from "@/src/services/hotkeys/types";
+import { hotkeys } from "@/src/services/hotkeys/hotkeys";
 import { Settings } from "@/src/services/settings/types";
 import { TipId } from "@/src/services/tips/completeTip";
 
-import Button, { buttonVariants } from "../ui/Button";
+import { Key, SearchLink, TipLink } from "./TipLinks";
 import Kbd from "../ui/Kbd";
 
 export type TipContext = {
@@ -25,38 +23,7 @@ export type Tip = {
   isSecret?: boolean;
 };
 
-/** A key from the hotkeys list, as it's shown on this computer. */
-const Key = ({ hotkey }: { hotkey: Hotkeys }) => (
-  <Kbd hint={false}>{hotkeyDescriptions[hotkey].keyDisplay}</Kbd>
-);
-
-/** A link in a tip, to where it's about. */
-const TipLink = ({
-  label,
-  onClick,
-}: {
-  label: string;
-  onClick: () => void;
-}) => (
-  <Button variant={buttonVariants.inline} label={label} onClick={onClick} />
-);
-
 const modals = () => useModalStore.getState();
-
-/** To the bookmark search in the sidebar, out of any window it's in. */
-const SearchLink = ({ label }: { label: string }) => {
-  const openBookmarkSearch = useOpenBookmarkSearch();
-
-  return (
-    <TipLink
-      label={label}
-      onClick={() => {
-        modals().setActiveModal(null);
-        openBookmarkSearch();
-      }}
-    />
-  );
-};
 
 const hasBookmarks = ({ settings }: TipContext) =>
   settings.sidebar.showBookmarks;
@@ -106,6 +73,15 @@ export const tips: Tip[] = [
     content: (
       <>
         Press <Key hotkey={hotkeys.l} /> to change theme and accent colour.
+      </>
+    ),
+  },
+  {
+    id: "preferences",
+    content: (
+      <>
+        Press <Key hotkey={hotkeys.p} /> or <Key hotkey={hotkeys.m} /> to open
+        preferences.
       </>
     ),
   },
@@ -208,6 +184,13 @@ export const tips: Tip[] = [
     when: hasWeather,
   },
   {
+    id: "switchLocation",
+    content:
+      "Click the place name in the weather to switch between your locations.",
+    when: (context) =>
+      hasWeather(context) && context.settings.location.saved.length > 0,
+  },
+  {
     id: "calendar",
     content: (
       <>
@@ -228,6 +211,19 @@ export const tips: Tip[] = [
         <TipLink
           label="Backgrounds"
           onClick={() => modals().openModal(Modals.backgrounds)}
+        />
+        .
+      </>
+    ),
+  },
+  {
+    id: "photoChange",
+    content: (
+      <>
+        A new photo every hour, or every tab? Pick how often it changes under{" "}
+        <TipLink
+          label="Photos in preferences"
+          onClick={() => modals().openSettingsSection("photos")}
         />
         .
       </>
@@ -292,6 +288,12 @@ export const tips: Tip[] = [
         until it got dizzy. Poor thing 😵‍💫
       </>
     ),
+    isSecret: true,
+  },
+  {
+    id: "holidayEgg",
+    content:
+      "Secret: a holiday took over your photo. There are a few more throughout the year 🎉",
     isSecret: true,
   },
 ];

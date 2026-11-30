@@ -4,6 +4,7 @@ import { useModalStore } from "@/src/hooks/stores/useModalStore";
 import { useSettings } from "@/src/hooks/useSettings";
 import { getShortAreaName } from "@/src/services/location/locationMessages";
 import { setActiveLocation } from "@/src/services/location/savedLocations";
+import { completeTip } from "@/src/services/tips/completeTip";
 import { cn } from "@/src/utils";
 
 import { widgetTint } from "./widgetHover";
@@ -47,12 +48,13 @@ const LocationSwitcher = ({ area }: Props) => {
         label: "Manage locations",
         onClick: () => openSettingsSection("location", "citySearch"),
       }}
-      onValueChange={(value) =>
-        setLocationSettings(
+      onValueChange={(value) => {
+        completeTip("switchLocation");
+        void setLocationSettings(
           setActiveLocation(location, value),
           `Location: ${location.saved.find(({ id }) => id === value)?.label ?? "Current"}`,
-        )
-      }
+        );
+      }}
     />
   );
 };

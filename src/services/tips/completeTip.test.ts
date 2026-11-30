@@ -36,6 +36,19 @@ describe("tipsDoneBy", () => {
     ).toEqual([]);
   });
 
+  it("counts a change of how often the photo changes", () => {
+    expect(
+      tipsDoneBy([
+        {
+          group: "backgrounds",
+          key: "photoChange",
+          from: "daily",
+          to: "hourly",
+        },
+      ]),
+    ).toEqual(["photoChange"]);
+  });
+
   it("doesn't count the notifications' own switches as cards", () => {
     expect(
       tipsDoneBy([

@@ -61,6 +61,8 @@ const Homescreen = () => {
 
   const openBookmarkSearch = useOpenBookmarkSearch();
 
+  // The settings modal opens itself: this only counts the tip.
+  useKeyPress([hotkeys.p, hotkeys.m], () => completeTip("preferences"));
   useKeyPress(hotkeys.backslash, () => {
     completeTip("toggleSidebar");
     void toggleSidebarSetting("isOpen");

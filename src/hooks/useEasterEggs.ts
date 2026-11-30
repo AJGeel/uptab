@@ -6,6 +6,7 @@ import { startEffect } from "../services/easterEggs/effects";
 import { Effect } from "../services/easterEggs/effects/types";
 import { eggs, pickEgg } from "../services/easterEggs/eggs";
 import { registerTabOpen } from "../services/easterEggs/rapidOpens";
+import { completeTip } from "../services/tips/completeTip";
 
 const INTERACTIVE_ELEMENTS =
   "a, button, input, textarea, select, label, summary, [role]:not([role=img])";
@@ -52,8 +53,13 @@ export const useEasterEggs = () => {
   useEffect(() => {
     setActiveEgg(egg);
 
+    // One forced from the developer tools wasn't found.
+    if (egg && !forced) {
+      completeTip("holidayEgg");
+    }
+
     return () => setActiveEgg(undefined);
-  }, [egg, setActiveEgg]);
+  }, [egg, forced, setActiveEgg]);
 
   // The particles of the egg, for as long as it plays.
   useEffect(() => {
