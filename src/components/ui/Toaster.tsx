@@ -3,24 +3,26 @@ import { Toaster as Sonner } from "sonner";
 
 import { isEditableElement } from "@/src/hooks/useKeyPress";
 
-import { undoLatest } from "./toast";
+import { redoLatest, undoLatest } from "./toast";
 
-/** ⌘Z, or Ctrl+Z, undoes the newest change. Fields keep their own undo. */
+/**
+ * ⌘Z, or Ctrl+Z, undoes the newest change, and with Shift redoes the newest
+ * undone one. Fields keep their own undo.
+ */
 const useUndoHotkey = () => {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      const isUndo =
+      const isZ =
         (event.metaKey || event.ctrlKey) &&
-        !event.shiftKey &&
         !event.altKey &&
         event.key.toLowerCase() === "z";
 
-      if (!isUndo || isEditableElement(event.target)) {
+      if (!isZ || isEditableElement(event.target)) {
         return;
       }
 
       event.preventDefault();
-      void undoLatest();
+      void (event.shiftKey ? redoLatest() : undoLatest());
     };
 
     window.addEventListener("keydown", onKeyDown);

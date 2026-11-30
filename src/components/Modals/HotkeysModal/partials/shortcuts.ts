@@ -1,4 +1,5 @@
 import {
+  ArrowClockwiseIcon,
   ArrowCounterClockwiseIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -31,6 +32,8 @@ export type Shortcut = {
   isThisList?: true;
   /** Pressed with ⌘ or Ctrl. */
   withModifier?: true;
+  /** Pressed with Shift too. */
+  withShift?: true;
 };
 
 type Group = { title: string; shortcuts: Shortcut[] };
@@ -123,6 +126,14 @@ const groups: Group[] = [
         keywords: ["revert", "back", "mistake", "oops"],
         icon: ArrowCounterClockwiseIcon,
         withModifier: true,
+      },
+      {
+        keys: [hotkeys.redo],
+        label: "Redo",
+        keywords: ["again", "forward"],
+        icon: ArrowClockwiseIcon,
+        withModifier: true,
+        withShift: true,
       },
     ],
   },

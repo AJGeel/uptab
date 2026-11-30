@@ -1,27 +1,42 @@
+/**
+ * Reverses a change. Resolves with how to reverse that in turn, or false when
+ * it changed nothing: not when it changed since.
+ */
+export type Revert = () => Promise<Revert | false> | Revert | false;
+
 export type UndoEntry = {
   id: string;
   label: string;
-  /** Resolves with whether it changed anything: not when it changed since. */
-  undo: () => Promise<boolean> | boolean;
+  revert: Revert;
 };
+
+type Side = "undo" | "redo";
 
 const LIMIT = 20;
 
-/** The changes that can be undone, newest last. Each one only once. */
+/** The changes that can be undone and redone, newest last. Each one only once. */
 export const createUndoStack = () => {
-  let entries: UndoEntry[] = [];
+  const entries: Record<Side, UndoEntry[]> = { undo: [], redo: [] };
+
+  const put = (side: Side, entry: UndoEntry) => {
+    entries[side] = [...entries[side], entry].slice(-LIMIT);
+  };
 
   return {
+    /** A new change: what was undone before can't be redone any more. */
     push: (entry: UndoEntry) => {
-      entries = [...entries, entry].slice(-LIMIT);
+      put("undo", entry);
+      entries.redo = [];
     },
+    /** An undone change, to redo, or a redone one, to undo again. */
+    put,
     /** Takes out the entry with this id, or else the newest. */
-    take: (id?: string) => {
+    take: (side: Side, id?: string) => {
       const entry = id
-        ? entries.find((item) => item.id === id)
-        : entries.at(-1);
+        ? entries[side].find((item) => item.id === id)
+        : entries[side].at(-1);
 
-      entries = entries.filter((item) => item !== entry);
+      entries[side] = entries[side].filter((item) => item !== entry);
 
       return entry;
     },

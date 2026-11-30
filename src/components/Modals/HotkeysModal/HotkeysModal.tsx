@@ -109,6 +109,7 @@ const HotkeysModal = () => {
           key: shortcut.keys[0],
           metaKey: shortcut.withModifier,
           ctrlKey: shortcut.withModifier,
+          shiftKey: shortcut.withShift,
         }),
       );
 

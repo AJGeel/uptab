@@ -1,6 +1,6 @@
 import { useModalStore } from "@/src/hooks/stores/useModalStore";
 import { completeTip } from "@/src/services/tips/completeTip";
-import { createUndoStack } from "@/src/utils/undoStack";
+import { createUndoStack, Revert } from "@/src/utils/undoStack";
 
 const undoStack = createUndoStack();
 
@@ -34,11 +34,11 @@ export const toast = (title: string) => {
   void show(title);
 };
 
-const runUndo = async (id?: string) => {
-  const entry = undoStack.take(id);
+const run = async (side: "undo" | "redo", id?: string) => {
+  const entry = undoStack.take(side, id);
 
   if (!entry) {
-    toast("Nothing to undo");
+    toast(`Nothing to ${side}`);
 
     return;
   }
@@ -47,40 +47,48 @@ const runUndo = async (id?: string) => {
   const say = (title: string) => show(title, { id: entry.id });
 
   try {
-    const isUndone = await entry.undo();
+    const reverse = await entry.revert();
 
-    // Without an id, it's the key: what the tip teaches.
-    if (isUndone && !id) {
+    if (!reverse) {
+      await say(`Can't ${side}: it changed since`);
+
+      return;
+    }
+
+    // Undone, it can be redone, and the other way around.
+    undoStack.put(side === "undo" ? "redo" : "undo", {
+      ...entry,
+      revert: reverse,
+    });
+
+    // Undone without an id, it's the key: what the tip teaches.
+    if (side === "undo" && !id) {
       completeTip("undo");
     }
 
-    await say(
-      isUndone ? `Undone: ${entry.label}` : `Can't undo: it changed since`,
-    );
+    await say(`${side === "undo" ? "Undone" : "Redone"}: ${entry.label}`);
   } catch {
-    await say("Couldn't undo");
+    await say(`Couldn't ${side}`);
   }
 };
 
 /**
  * A message with an Undo button. ⌘Z or Ctrl+Z undoes it too, also after the
- * toast is gone: the newest change first.
+ * toast is gone: the newest change first. ⌘⇧Z or Ctrl+Shift+Z redoes it.
  */
-export const toastUndoable = (
-  title: string,
-  /** Resolves with whether it changed anything. */
-  undo: () => Promise<boolean> | boolean,
-) => {
+export const toastUndoable = (title: string, undo: Revert) => {
   const id = crypto.randomUUID();
 
-  undoStack.push({ id, label: title, undo });
+  undoStack.push({ id, label: title, revert: undo });
 
   // A modal shows the change already: no toast, though ⌘Z still works.
   if (useModalStore.getState().activeModal) {
     return;
   }
 
-  void show(title, { id, onUndo: () => void runUndo(id) });
+  void show(title, { id, onUndo: () => void run("undo", id) });
 };
 
-export const undoLatest = () => runUndo();
+export const undoLatest = () => run("undo");
+
+export const redoLatest = () => run("redo");

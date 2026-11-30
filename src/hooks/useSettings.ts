@@ -13,6 +13,7 @@ import { getSettings } from "../services/settings/getSettings";
 import {
   diffSettings,
   revertSettings,
+  SettingChange,
 } from "../services/settings/revertSettings";
 import {
   BackgroundSettings,
@@ -20,6 +21,7 @@ import {
   SidebarSettings,
 } from "../services/settings/types";
 import { completeTip, tipsDoneBy } from "../services/tips/completeTip";
+import { Revert } from "../utils/undoStack";
 
 const SETTINGS_QUERY_KEY = ["settings"] as const;
 
@@ -86,9 +88,15 @@ export const useSettings = () => {
 
     tipsDoneBy(changes).forEach(completeTip);
 
-    toastUndoable(label, async () => {
+    toastUndoable(label, revert(changes, newSettings));
+  };
+
+  /** Puts back the values these changes made, and back again after. */
+  const revert =
+    (changes: SettingChange[], saved: Settings): Revert =>
+    async () => {
       const current =
-        queryClient.getQueryData<Settings>(SETTINGS_QUERY_KEY) ?? newSettings;
+        queryClient.getQueryData<Settings>(SETTINGS_QUERY_KEY) ?? saved;
       const reverted = revertSettings(current, changes);
 
       if (reverted === current) {
@@ -99,9 +107,8 @@ export const useSettings = () => {
       queryClient.setQueryData(SETTINGS_QUERY_KEY, reverted);
       await editSettings(reverted);
 
-      return true;
-    });
-  };
+      return revert(diffSettings(current, reverted), reverted);
+    };
 
   /** With a label, a toast says what changed and can undo it. */
   const updateSettings = async (newSettings: Settings, label?: string) => {

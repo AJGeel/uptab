@@ -31,13 +31,23 @@ export const ActiveHotkeyIndicator = () => {
         return;
       }
 
-      // Undo is ⌘Z or Ctrl+Z: Z alone does nothing.
-      if (event.key === hotkeys.undo && !(event.metaKey || event.ctrlKey)) {
+      // Undo is ⌘Z or Ctrl+Z, and redo with Shift too: Z alone does nothing.
+      const key =
+        event.key.toLowerCase() === hotkeys.undo
+          ? event.shiftKey
+            ? hotkeys.redo
+            : hotkeys.undo
+          : event.key;
+
+      if (
+        (key === hotkeys.undo || key === hotkeys.redo) &&
+        !(event.metaKey || event.ctrlKey)
+      ) {
         return;
       }
 
-      if (Object.values(hotkeys).includes(event.key as Hotkeys)) {
-        setPressedKey(event.key as Hotkeys);
+      if (Object.values(hotkeys).includes(key as Hotkeys)) {
+        setPressedKey(key as Hotkeys);
         setAnimationKey((key) => key + 1);
       }
     };
