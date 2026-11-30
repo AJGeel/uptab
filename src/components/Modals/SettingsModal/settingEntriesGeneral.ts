@@ -34,6 +34,19 @@ const FORECAST = "Forecast";
 /** The notifications in the top right corner, and what's behind them. */
 export const UPDATES_AND_TIPS = "Updates & tips";
 
+/** Under Updates & tips, and again on top of Tips & tricks. */
+const showTips: SettingEntry = {
+  kind: "switch",
+  id: "sidebar.showTips",
+  section: "general",
+  group: UPDATES_AND_TIPS,
+  ...field("sidebar", "showTips"),
+  title: "Show tips",
+  description: "Now and then, a tip about something UpTab can do.",
+  keywords: ["notification", "hint", "help", "tricks", "shortcuts"],
+  icon: LightbulbIcon,
+};
+
 export const generalEntries: SettingEntry[] = [
   {
     kind: "custom",
@@ -212,17 +225,7 @@ export const generalEntries: SettingEntry[] = [
     keywords: ["notification", "changelog", "what's new", "release"],
     icon: BellRingingIcon,
   },
-  {
-    kind: "switch",
-    id: "sidebar.showTips",
-    section: "general",
-    group: UPDATES_AND_TIPS,
-    ...field("sidebar", "showTips"),
-    title: "Show tips",
-    description: "Now and then, a tip about something UpTab can do.",
-    keywords: ["notification", "hint", "help", "tricks", "shortcuts"],
-    icon: LightbulbIcon,
-  },
+  showTips,
   {
     kind: "switch",
     id: "privacy.errorReporting",
@@ -262,6 +265,8 @@ export const generalEntries: SettingEntry[] = [
       { value: "never", label: "Never" },
     ],
   },
+  // Its own id: the row's element id comes from it.
+  { ...showTips, id: "tips.showTips", section: "tips", group: undefined },
   {
     kind: "custom",
     id: "tips.overview",

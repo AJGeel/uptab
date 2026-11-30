@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import { toast } from "@/src/components/ui/toast";
 import { tips } from "@/src/components/UpdateNotification/tips";
+import { useSettings } from "@/src/hooks/useSettings";
 import {
   completeTip,
   getCompletedTips,
@@ -69,6 +70,7 @@ const TipsTab = () => {
     queryFn: getCompletedTips,
     networkMode: "always",
   });
+  const { data: settings } = useSettings();
   // Done in this tab, maybe after the saved ones were read.
   const doneHere = useCompletedTips(({ completed }) => completed);
   const isDone = (id: string) =>
@@ -93,6 +95,19 @@ const TipsTab = () => {
   const done = tips.filter(({ id }) => isDone(id));
   const locked = tips.filter(({ id }) => !isDone(id));
   const lockedCount = locked.length;
+
+  // With tips off there's nothing to unlock, so nothing to show.
+  if (settings?.sidebar.showTips === false) {
+    return (
+      <p
+        className="mx-3 mt-2 border-y border-black/10 py-10 text-sm text-gray-700"
+        data-setting="tips.overview"
+      >
+        Tips are off, so there&apos;s nothing to unlock. Turn them back on to
+        see your progress and find the rest.
+      </p>
+    );
+  }
 
   return (
     <div className="px-3" data-setting="tips.overview">

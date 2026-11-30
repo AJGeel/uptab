@@ -7,9 +7,8 @@ const TIP_CHANCE = 1 / 4;
 /** When each tip was last shown, by id. */
 export type TipHistory = Record<string, number>;
 
-/** Rolled once per tab: about one in four gets a tip (all of them on dev). */
-export const isTipTab =
-  import.meta.env.VITE_IS_DEV === "true" || Math.random() < TIP_CHANCE;
+/** Rolled once per tab: about one in four gets a tip. The dev tools can force one. */
+export const isTipTab = Math.random() < TIP_CHANCE;
 
 /**
  * The tip shown the longest ago, of those that apply and aren't done yet: one
