@@ -80,7 +80,8 @@ export type AccentId =
   | "indigo"
   | "violet"
   | "pink"
-  | "rainbow";
+  /** The current photo's own colour. */
+  | "photo";
 
 export type ThemeId = "system" | "light" | "dark";
 

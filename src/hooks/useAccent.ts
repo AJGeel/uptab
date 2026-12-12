@@ -1,16 +1,52 @@
 import { useEffect } from "react";
 
-import { applyAccent } from "@/src/services/settings/accents";
+import {
+  applyAccent,
+  recallPhotoColour,
+  rememberPhotoColour,
+} from "@/src/services/settings/accents";
 
 import { useSettings } from "./useSettings";
 
-/** Puts the chosen accent colour on the page, and keeps it there as it changes. */
-export const useAccent = () => {
+/**
+ * Puts the chosen accent colour on the page, and keeps it there as it, the
+ * photo or the theme changes. `photo` is the page's photo: its colour is
+ * undefined until the photo is picked, and the last photo's stays until then.
+ * Without a photo, as in the popup, the photo accent is Blue.
+ */
+export const useAccent = (photo?: { colour: string | null | undefined }) => {
   const accent = useSettings().data?.appearance.accent;
+  const hasPhoto = photo !== undefined;
+  const colour = photo?.colour;
 
   useEffect(() => {
-    if (accent) {
-      applyAccent(accent);
+    if (!accent) {
+      return;
     }
-  }, [accent]);
+
+    if (hasPhoto && colour !== undefined) {
+      rememberPhotoColour(colour);
+    }
+
+    const apply = () =>
+      applyAccent(
+        accent,
+        !hasPhoto ? null : colour === undefined ? recallPhotoColour() : colour,
+      );
+
+    apply();
+
+    if (accent !== "photo") {
+      return;
+    }
+
+    // The photo's colours are made for one theme: the system's can flip too.
+    const observer = new MutationObserver(apply);
+
+    observer.observe(document.documentElement, {
+      attributeFilter: ["data-theme"],
+    });
+
+    return () => observer.disconnect();
+  }, [accent, hasPhoto, colour]);
 };

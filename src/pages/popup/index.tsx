@@ -8,7 +8,7 @@ import { restoreAccent } from "@/src/services/settings/accents";
 import { restoreTheme } from "@/src/services/settings/theme";
 
 initSentry();
-restoreAccent();
+restoreAccent({ withPhoto: false });
 restoreTheme();
 
 function init() {

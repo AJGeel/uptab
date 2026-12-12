@@ -10,6 +10,11 @@ vi.mock("webextension-polyfill", () => ({
   storage: {
     local: {
       get: (key: string) => Promise.resolve({ [key]: store[key] }),
+      set: (values: Record<string, unknown>) => {
+        Object.assign(store, values);
+
+        return Promise.resolve();
+      },
     },
     sync: {
       get: (key: string) => Promise.resolve({ [key]: syncStore[key] }),
@@ -20,6 +25,7 @@ vi.mock("webextension-polyfill", () => ({
 describe("getSettings", () => {
   beforeEach(() => {
     delete store.settings;
+    delete store.photoAccentMigrated;
     delete syncStore.backgroundSettings;
   });
 
@@ -50,5 +56,32 @@ describe("getSettings", () => {
     syncStore.backgroundSettings = { themes: ["holland"] };
 
     expect((await getSettings()).backgrounds.themes).toEqual(["holland"]);
+  });
+
+  it("moves Blue and Rainbow to the photo accent, once", async () => {
+    for (const accent of ["sky", "rainbow"]) {
+      delete store.photoAccentMigrated;
+      store.settings = {
+        appearance: { ...defaultSettings.appearance, accent },
+      };
+
+      expect((await getSettings()).appearance.accent).toBe("photo");
+      expect(store.settings).toMatchObject({ appearance: { accent: "photo" } });
+    }
+
+    store.settings = {
+      appearance: { ...defaultSettings.appearance, accent: "sky" },
+    };
+
+    expect((await getSettings()).appearance.accent).toBe("sky");
+  });
+
+  it("keeps another accent", async () => {
+    store.settings = {
+      appearance: { ...defaultSettings.appearance, accent: "violet" },
+    };
+
+    expect((await getSettings()).appearance.accent).toBe("violet");
+    expect(store.photoAccentMigrated).toBe(true);
   });
 });

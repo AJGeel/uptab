@@ -123,7 +123,8 @@ const Homescreen = () => {
       browse(-1);
     }
   });
-  useAccent();
+  // An easter egg's photo has no colour: Blue.
+  useAccent({ colour: egg ? null : activeBg?.accent });
   useTheme();
   useRecordKnownThemes();
 
@@ -215,7 +216,7 @@ const Homescreen = () => {
                       Backgrounds
                       {/* On the corner, so it doesn't push the photo credit along when it appears. */}
                       {hasNewThemes && !egg && (
-                        <span className="absolute -top-2 -right-2 rounded-full bg-sky-500 px-1.5 text-xs leading-5 font-medium text-white text-shadow-none">
+                        <span className="absolute -top-2 -right-2 rounded-full bg-sky-500 px-1.5 text-xs leading-5 font-medium text-on-accent text-shadow-none">
                           New
                         </span>
                       )}

@@ -166,17 +166,18 @@ export const generalEntries: SettingEntry[] = [
     id: "appearance.accent",
     section: "appearance",
     ...asString(field("appearance", "accent"), (value) =>
-      ACCENTS.some(({ id }) => id === value) ? (value as AccentId) : "sky",
+      ACCENTS.some(({ id }) => id === value) ? (value as AccentId) : "photo",
     ),
     title: "Accent colour",
     description: "Buttons, switches and highlights.",
     keywords: ["theme", "colour", "color", "blue", "highlight", "palette"],
     icon: PaletteIcon,
-    options: ACCENTS.map(({ id, label, swatch, checkColor }) => ({
+    options: ACCENTS.map(({ id, label, swatch, checkColor, icon }) => ({
       value: id,
       label,
       color: swatch,
       checkColor,
+      icon,
     })),
   },
   {

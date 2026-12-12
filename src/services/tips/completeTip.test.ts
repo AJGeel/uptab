@@ -31,7 +31,7 @@ describe("completeTip", () => {
 });
 
 describe("tipsDoneBy", () => {
-  it("counts the dark theme and the rainbow accent", () => {
+  it("counts the dark theme and the photo accent", () => {
     expect(
       tipsDoneBy([
         { group: "appearance", key: "theme", from: "light", to: "dark" },
@@ -39,7 +39,7 @@ describe("tipsDoneBy", () => {
     ).toEqual(["themes"]);
     expect(
       tipsDoneBy([
-        { group: "appearance", key: "accent", from: "sky", to: "rainbow" },
+        { group: "appearance", key: "accent", from: "sky", to: "photo" },
       ]),
     ).toEqual(["themes"]);
     expect(

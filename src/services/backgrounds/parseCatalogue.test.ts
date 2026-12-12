@@ -33,6 +33,7 @@ describe("parseCatalogue", () => {
           link: null,
           color: "#6b7f94",
           tone: "light",
+          accent: null,
           sources: [
             { width: 1920, url: "https://example.com/koppelpoort-1920.webp" },
           ],
@@ -54,6 +55,22 @@ describe("parseCatalogue", () => {
         image({ id: "d", tone: "sepia" }),
       ]),
     ).toEqual(["dark", "light", "light", "light"]);
+  });
+
+  it("reads an accent colour, and treats anything else as none", () => {
+    const accents = (images: unknown[]) =>
+      parseCatalogue(catalogue({ images }))?.images.map(({ accent }) => accent);
+
+    expect(
+      accents([
+        image({ id: "a", accent: "#e690a6" }),
+        image({ id: "b", accent: null }),
+        image({ id: "c" }),
+        image({ id: "d", accent: "red" }),
+        image({ id: "e", accent: "#e690a" }),
+        image({ id: "f", accent: 0xe690a6 }),
+      ]),
+    ).toEqual(["#e690a6", null, null, null, null, null]);
   });
 
   it("reads thumbnails and cover images", () => {

@@ -47,7 +47,7 @@ export const defaultSettings: Settings = {
   },
   appearance: {
     theme: "system",
-    accent: "sky",
+    accent: "photo",
     disableFun: false,
   },
   search: {

@@ -64,7 +64,7 @@ const TipNotification = ({ tip, onHide }: Props) => {
             <m.div
               ref={celebrationRef}
               role="status"
-              className="flex size-full items-center gap-3 rounded-2xl bg-sky-500 px-4 text-white"
+              className="flex size-full items-center gap-3 rounded-2xl bg-sky-500 px-4 text-on-accent"
               initial={
                 shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9 }
               }
@@ -91,7 +91,7 @@ const TipNotification = ({ tip, onHide }: Props) => {
               </p>
               {/* The only part that takes clicks: the rest lets them through to the card. */}
               <button
-                className="pointer-events-auto ml-auto shrink-0 rounded-lg px-2 py-1 text-sm font-medium whitespace-nowrap underline underline-offset-2 duration-150 hover:bg-white/15 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-hidden"
+                className="pointer-events-auto ml-auto shrink-0 rounded-lg px-2 py-1 text-sm font-medium whitespace-nowrap underline underline-offset-2 duration-150 hover:bg-on-accent/15 focus-visible:ring-2 focus-visible:ring-on-accent focus-visible:outline-hidden"
                 onClick={() => openSettingsSection("tips")}
               >
                 See all tips

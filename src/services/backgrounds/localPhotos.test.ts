@@ -184,6 +184,16 @@ describe("getLocalPhotos", () => {
     ]);
   });
 
+  it("picks the accent colour when added, none for a grey photo", async () => {
+    await photos.addLocalPhotos([photo("a.jpg")]);
+    pixel = [128, 128, 128, 255];
+    await photos.addLocalPhotos([photo("b.jpg")]);
+
+    expect((await photos.getLocalPhotos()).map(({ accent }) => accent)).toEqual(
+      ["#0a80ff", null],
+    );
+  });
+
   it("is empty without photos", async () => {
     expect(await photos.getLocalPhotos()).toEqual([]);
   });

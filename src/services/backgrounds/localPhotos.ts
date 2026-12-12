@@ -1,5 +1,7 @@
 import { measureTone, widgetRegion } from "./measureTone";
 import { BackgroundImage } from "./types";
+import { pickAccent } from "../photoAccent/accent";
+import { oklchToHex } from "../photoAccent/oklch";
 
 /** The theme ID that local photos use, next to the catalogue's themes. */
 export const LOCAL_THEME = "local";
@@ -17,6 +19,8 @@ type LocalPhoto = {
   color: string;
   /** Detected when the photo is added. Missing on photos added before tones existed. */
   tone?: BackgroundImage["tone"];
+  /** Picked when the photo is added. Missing on photos added before accents existed. */
+  accent?: string | null;
   image: Blob;
   thumbnail: Blob;
 };
@@ -101,6 +105,39 @@ const getTone = (bitmap: ImageBitmap) => {
   return pixels ? measureTone(pixels) : "light";
 };
 
+/** Small enough to be quick, big enough to tell what colours a photo has. As the catalogue build. */
+const ACCENT_SAMPLE_WIDTH = 64;
+
+/** The photo's most striking colour, for the photo accent, or null for a monochrome one. */
+const getAccent = (bitmap: ImageBitmap) => {
+  const scale = ACCENT_SAMPLE_WIDTH / bitmap.width;
+  const canvas = new OffscreenCanvas(
+    ACCENT_SAMPLE_WIDTH,
+    Math.max(1, Math.round(bitmap.height * scale)),
+  );
+  const context = canvas.getContext("2d");
+
+  context?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const rgba = context?.getImageData(0, 0, canvas.width, canvas.height).data;
+
+  if (!rgba) {
+    return null;
+  }
+
+  // pickAccent takes RGB, without the alpha.
+  const rgb = new Uint8Array((rgba.length / 4) * 3);
+
+  for (let i = 0; i < rgba.length / 4; i++) {
+    rgb[i * 3] = rgba[i * 4];
+    rgb[i * 3 + 1] = rgba[i * 4 + 1];
+    rgb[i * 3 + 2] = rgba[i * 4 + 2];
+  }
+
+  const accent = pickAccent(rgb);
+
+  return accent ? oklchToHex(accent) : null;
+};
+
 const toLocalPhoto = async (file: File): Promise<LocalPhoto> => {
   const bitmap = await createImageBitmap(file);
 
@@ -117,6 +154,7 @@ const toLocalPhoto = async (file: File): Promise<LocalPhoto> => {
       width: image.width,
       color: getColor(bitmap),
       tone: getTone(bitmap),
+      accent: getAccent(bitmap),
       image: image.blob,
       thumbnail: thumbnail.blob,
     };
@@ -146,6 +184,7 @@ const toBackgroundImage = (photo: LocalPhoto): BackgroundImage => {
     color: photo.color,
     // Photos from before tone detection get dark text, as they always did.
     tone: photo.tone ?? "light",
+    accent: photo.accent ?? null,
     sources: [{ width: photo.width, url: url.image }],
     thumbnail: { width: THUMBNAIL_SIZE, url: url.thumbnail },
   };

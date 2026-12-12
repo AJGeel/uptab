@@ -18,6 +18,7 @@ const loadMotionFeatures = () =>
 
 /** Applies the accent colour and theme; the hooks need to sit inside the provider. */
 const Accent = () => {
+  // No photo here: the photo accent is Blue.
   useAccent();
   useTheme();
 
