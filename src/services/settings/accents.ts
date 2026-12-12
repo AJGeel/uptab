@@ -1,6 +1,7 @@
 import { Icon, ImageIcon } from "@phosphor-icons/react";
 
 import { AccentId } from "./types";
+import { isHex } from "../backgrounds/parseCatalogue";
 import {
   PHOTO_ACCENT_VARS,
   photoAccentVars,
@@ -120,10 +121,15 @@ export const rememberPhotoColour = (hex: string | null) => {
   }
 };
 
-/** The last photo's colour, until this page's photo is picked. */
+/**
+ * The last photo's colour, until this page's photo is picked. Anything else
+ * there, as from a corrupted profile, would make every colour invalid: Blue.
+ */
 export const recallPhotoColour = () => {
   try {
-    return localStorage.getItem(PHOTO_STORAGE_KEY);
+    const hex = localStorage.getItem(PHOTO_STORAGE_KEY);
+
+    return isHex(hex) ? hex : null;
   } catch {
     return null;
   }

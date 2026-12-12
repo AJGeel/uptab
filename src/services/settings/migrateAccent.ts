@@ -2,12 +2,12 @@ import { storage } from "webextension-polyfill";
 
 import { Settings } from "./types";
 
-/** Set once the accent has been moved over, so a later pick of Blue stays. */
+/** Set once the accent has been moved over, so a later pick stays. */
 const MIGRATED_KEY = "photoAccentMigrated";
 
 /**
- * Moves everyone on Blue, the old default, or Rainbow, which is gone, to the
- * photo accent, the new default. Once: Blue picked after it stays Blue.
+ * Moves everyone to the photo accent, the new default, whatever their accent
+ * was (Rainbow is gone). Once: an accent picked after it stays.
  */
 export const migrateAccent = async (
   saved: Partial<Settings> | undefined,
@@ -18,20 +18,22 @@ export const migrateAccent = async (
     return saved;
   }
 
-  // Rainbow isn't an accent any more, so it's not in the type.
-  const accent: string | undefined = saved?.appearance?.accent;
   const migrated =
-    saved?.appearance && (accent === "sky" || accent === "rainbow")
+    saved?.appearance && saved.appearance.accent !== "photo"
       ? {
           ...saved,
           appearance: { ...saved.appearance, accent: "photo" as const },
         }
       : saved;
 
-  await storage.local.set({
-    [MIGRATED_KEY]: true,
-    ...(migrated !== saved && { settings: migrated }),
-  });
+  try {
+    await storage.local.set({
+      [MIGRATED_KEY]: true,
+      ...(migrated !== saved && { settings: migrated }),
+    });
+  } catch {
+    // The settings still load: the move is tried again on the next page.
+  }
 
   return migrated;
 };

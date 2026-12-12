@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { applyAccent, rememberPhotoColour, restoreAccent } from "./accents";
+import {
+  applyAccent,
+  recallPhotoColour,
+  rememberPhotoColour,
+  restoreAccent,
+} from "./accents";
 
 const dataset: Record<string, string | undefined> = {};
 const styles = new Map<string, string>();
@@ -119,5 +124,19 @@ describe("accents", () => {
     restoreAccent({ withPhoto: true });
 
     expect(dataset.accent).toBeUndefined();
+  });
+
+  it("ignores a photo's colour that isn't one, and is Blue", () => {
+    storage.set("uptab.accent", "photo");
+
+    for (const value of ["url(https://example.com)", "#abc", "garbage"]) {
+      storage.set("uptab.photoAccent", value);
+
+      expect(recallPhotoColour()).toBeNull();
+
+      restoreAccent({ withPhoto: true });
+
+      expect(styles.size).toBe(0);
+    }
   });
 });

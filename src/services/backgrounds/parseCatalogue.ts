@@ -9,7 +9,8 @@ const isObject = (value: unknown): value is Unknown =>
 
 const isString = (value: unknown): value is string => typeof value === "string";
 
-const isHex = (value: unknown): value is string =>
+/** A colour as "#rrggbb", the only form the photo accent takes. */
+export const isHex = (value: unknown): value is string =>
   isString(value) && /^#[0-9a-f]{6}$/i.test(value);
 
 type Rendition = { width: number; url: string };

@@ -53,7 +53,7 @@ A saved location skips step 1.
 
 ![Where your data lives](architecture/storage.svg)
 
-Settings are split in two: `settings.backgrounds` goes to `storage.sync` so it follows you across browsers, and everything else stays in `storage.local`. `getSettings` merges the saved values over `defaultSettings` with `deepmerge`, and arrays from storage replace the default arrays. A new setting therefore needs a default and nothing else: existing users pick it up on their next load. Changing a default doesn't reach existing users, whose old default is saved: `migrateAccent` moved them to the photo accent once, with a `photoAccentMigrated` flag in `storage.local`.
+Settings are split in two: `settings.backgrounds` goes to `storage.sync` so it follows you across browsers, and everything else stays in `storage.local`. `getSettings` merges the saved values over `defaultSettings` with `deepmerge`, and arrays from storage replace the default arrays. A new setting therefore needs a default and nothing else: existing users pick it up on their next load. Changing a default doesn't reach existing users, whose old default is saved: `migrateAccent` moved everyone to the photo accent once, whatever accent they had, with a `photoAccentMigrated` flag in `storage.local`; an accent picked after that stays.
 
 React Query caches API data, and `persistQueries.ts` saves part of that cache to `storage.local`:
 
