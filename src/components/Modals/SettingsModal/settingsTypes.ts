@@ -60,6 +60,7 @@ export type SwatchesEntry = Base & {
     label: string;
     color: string;
     checkColor?: string;
+    icon?: Icon;
   }[];
 } & Control<string>;
 

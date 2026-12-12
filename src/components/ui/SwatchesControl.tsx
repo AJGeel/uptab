@@ -1,4 +1,4 @@
-import { CheckIcon } from "@phosphor-icons/react";
+import { CheckIcon, Icon } from "@phosphor-icons/react";
 
 import { cn } from "@/src/utils";
 
@@ -10,6 +10,8 @@ type Swatch = {
   color: string;
   /** For the check mark, where white wouldn't show on the colour. */
   checkColor?: string;
+  /** Shown while it isn't chosen. */
+  icon?: Icon;
 };
 
 type Props = {
@@ -45,12 +47,13 @@ const SwatchesControl = ({
             className={cn(
               "flex size-6 items-center justify-center rounded-full text-white ring-gray-900/60 ring-offset-2 duration-150 hover:scale-110 focus-visible:ring-2 focus-visible:outline-hidden active:scale-95",
               isActive && "ring-2",
-              // A gradient is the rainbow, which turns slowly.
-              swatch.color.includes("gradient") &&
-                "motion-safe:animate-swatch-spin",
             )}
           >
-            {isActive && <CheckIcon weight="bold" className="size-3" />}
+            {isActive ? (
+              <CheckIcon weight="bold" className="size-3" />
+            ) : (
+              swatch.icon && <swatch.icon weight="bold" className="size-3" />
+            )}
           </button>
         </Tooltip>
       );

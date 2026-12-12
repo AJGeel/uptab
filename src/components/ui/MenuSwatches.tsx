@@ -1,7 +1,5 @@
 import { ContextMenu as BaseMenu } from "@base-ui/react/context-menu";
-import { CheckIcon } from "@phosphor-icons/react";
-
-import { cn } from "@/src/utils";
+import { CheckIcon, Icon } from "@phosphor-icons/react";
 
 type Swatch<T> = {
   value: T;
@@ -9,6 +7,8 @@ type Swatch<T> = {
   color: string;
   /** For the check mark, where white wouldn't show on the colour. */
   checkColor?: string;
+  /** Shown while it isn't chosen. */
+  icon?: Icon;
 };
 
 /** Colours to choose from, on one line after their label. Stays open when one is picked. */
@@ -36,16 +36,14 @@ const MenuSwatches = <T,>({
           value={swatch.value}
           aria-label={swatch.label}
           style={{ background: swatch.color, color: swatch.checkColor }}
-          className={cn(
-            "flex size-5 cursor-pointer items-center justify-center rounded-full text-white ring-gray-900/60 ring-offset-1 outline-hidden duration-150 data-checked:ring-2 data-highlighted:scale-110",
-            // A gradient is the rainbow, which turns slowly.
-            swatch.color.includes("gradient") &&
-              "motion-safe:animate-swatch-spin",
-          )}
+          className="flex size-5 cursor-pointer items-center justify-center rounded-full text-white ring-gray-900/60 ring-offset-1 outline-hidden duration-150 data-checked:ring-2 data-highlighted:scale-110"
         >
           <BaseMenu.RadioItemIndicator>
             <CheckIcon weight="bold" className="size-2.5" />
           </BaseMenu.RadioItemIndicator>
+          {swatch.icon && swatch.value !== value && (
+            <swatch.icon weight="bold" className="size-2.5" />
+          )}
         </BaseMenu.RadioItem>
       ))}
     </span>

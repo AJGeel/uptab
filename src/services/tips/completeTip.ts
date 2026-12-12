@@ -81,7 +81,7 @@ export const tipsDoneBy = (changes: SettingChange[]) =>
     if (
       group === "appearance" &&
       ((key === "theme" && to === "dark") ||
-        (key === "accent" && to === "rainbow"))
+        (key === "accent" && to !== "photo"))
     ) {
       return ["themes"];
     }

@@ -235,15 +235,15 @@ export const tips: Tip[] = [
       <>
         Try the{" "}
         <TipLink
-          label="dark theme, or the rainbow accent colour"
+          label="dark theme, or an accent colour of your own"
           onClick={() => modals().openSettingsSection("appearance")}
         />{" "}
-        🌈
+        🎨
       </>
     ),
     when: ({ settings }) =>
       settings.appearance.theme !== "dark" &&
-      settings.appearance.accent !== "rainbow",
+      settings.appearance.accent === "photo",
   },
   {
     id: "hideCards",

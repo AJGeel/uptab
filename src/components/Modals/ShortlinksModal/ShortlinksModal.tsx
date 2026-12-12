@@ -169,7 +169,7 @@ const ShortlinksModal = () => {
             error={errors.url}
             required
             pattern={
-              /^(https?:\/\/)?(www\.)?[a-zA-Z0-9-]+(\.[a-zA-Z]{2,})+(\/\S*)?$/
+              /^(https?:\/\/)?(localhost|[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)+)(:\d{1,5})?(\/\S*)?$/
             }
           />
           <FormField

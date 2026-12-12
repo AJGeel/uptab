@@ -48,7 +48,7 @@ const Homescreen = () => {
   const openSettingsSection = useModalStore(
     (state) => state.openSettingsSection,
   );
-  // An easter egg takes over the photo, and its credit.
+  // An easter egg takes over the photo: its credit, tone and colour.
   const bg = egg ? eggs[egg].background : activeBg;
   // Unknown until the photo is picked: the widget waits, so its colours don't switch.
   const { textColor } = usePhotoTone(bg?.tone);
@@ -123,7 +123,7 @@ const Homescreen = () => {
       browse(-1);
     }
   });
-  useAccent();
+  useAccent({ colour: bg?.accent, isTemporary: !!egg });
   useTheme();
   useRecordKnownThemes();
 
@@ -215,7 +215,7 @@ const Homescreen = () => {
                       Backgrounds
                       {/* On the corner, so it doesn't push the photo credit along when it appears. */}
                       {hasNewThemes && !egg && (
-                        <span className="absolute -top-2 -right-2 rounded-full bg-sky-500 px-1.5 text-xs leading-5 font-medium text-white text-shadow-none">
+                        <span className="absolute -top-2 -right-2 rounded-full bg-sky-500 px-1.5 text-xs leading-5 font-medium text-on-accent text-shadow-none">
                           New
                         </span>
                       )}

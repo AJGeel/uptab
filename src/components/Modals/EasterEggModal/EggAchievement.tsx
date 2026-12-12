@@ -69,7 +69,7 @@ const EggAchievement = ({ egg }: { egg: EggId }) => {
         <div className="relative grid size-20 place-items-center rounded-3xl bg-white shadow-lg">
           <EggIcon weight="duotone" size={44} className={color} />
         </div>
-        <span className="absolute -right-2 -bottom-2 grid size-7 place-items-center rounded-full bg-sky-500 text-white shadow-md ring-4 ring-white/80">
+        <span className="absolute -right-2 -bottom-2 grid size-7 place-items-center rounded-full bg-sky-500 text-on-accent shadow-md ring-4 ring-white/80">
           <CheckIcon weight="bold" size={14} />
         </span>
       </m.div>

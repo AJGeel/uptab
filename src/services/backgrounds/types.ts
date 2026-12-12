@@ -21,6 +21,11 @@ export type BackgroundImage = {
   color: string;
   /** Light photos take dark text, dark ones white text. */
   tone: "light" | "dark";
+  /**
+   * The photo's most striking colour as "#rrggbb", for the photo accent. null
+   * for a monochrome photo, or one from before the field existed.
+   */
+  accent: string | null;
   /** Smallest first. */
   sources: { width: number; url: string }[];
   /** A small rendition for the picker, if the catalogue has one. */

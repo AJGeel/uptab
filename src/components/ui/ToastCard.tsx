@@ -15,7 +15,7 @@ type Props = {
  * show through the one in front.
  */
 const ToastCard = ({ title, onUndo, onClose }: Props) => (
-  <div className="flex w-full items-center gap-3 rounded-2xl bg-surface/95 py-1.5 pr-1.5 pl-4 text-sm text-black shadow-lg transition-colors duration-150 *:transition-opacity *:duration-200 group-data-[expanded=false]/toast:group-data-[front=false]/toast:*:opacity-0 hover:bg-surface">
+  <div className="flex w-full items-center gap-3 rounded-2xl bg-surface py-1.5 pr-1.5 pl-4 text-sm text-black shadow-lg *:transition-opacity *:duration-200 group-data-[expanded=false]/toast:group-data-[front=false]/toast:*:opacity-0">
     <p className="grow">{title}</p>
     {onUndo && (
       <Button

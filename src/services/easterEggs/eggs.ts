@@ -139,9 +139,11 @@ type Egg = {
     src: string;
     /**
      * How the photo looks behind the widgets: light gets dark text, dark gets
-     * white text. Light when left out.
+     * white text. As `measureTone` finds it.
      */
-    tone?: "light" | "dark";
+    tone: "light" | "dark";
+    /** The photo's most striking colour, for the photo accent. As `pickAccent` finds it. */
+    accent: string;
     author?: string;
     link?: string;
   };
@@ -159,6 +161,7 @@ export const eggs: Record<EggId, Egg> = {
     background: {
       src: "/images/eggs/koningsdag.webp",
       tone: "dark",
+      accent: "#e57219",
       author: "Timothy Dykes",
       link: "https://unsplash.com/photos/a-close-up-of-a-glass-of-beer-with-drops-of-water-Lq1rOaigDoY",
     },
@@ -173,12 +176,14 @@ export const eggs: Record<EggId, Egg> = {
     },
     background: {
       src: "/images/eggs/bevrijdingsdag.webp",
+      tone: "light",
+      accent: "#65b3e8",
       author: "Kyle Hang",
       link: "https://unsplash.com/photos/dutch-flag-on-a-classical-building-against-blue-sky-QNrXz_Y83jc",
     },
   },
   /*
-   * TODO(sint-maarten): parked until it has a photo (and a tone, and a credit).
+   * TODO(sint-maarten): parked until it has a photo (and a tone, an accent and a credit).
    * The music notes effect is done: effects/notes.ts. To bring it back, also
    * enable it in effects/index.ts and in the icons of EggAchievement.tsx, and
    * the tests in eggs.test.ts and eggSchedule.test.ts.
@@ -190,7 +195,7 @@ export const eggs: Record<EggId, Egg> = {
    *       "Around Sint-Maarten, UpTab now and then lets a song drift up your tab, like kids singing at the door. Click the background for another verse.",
    *     tint: "linear-gradient(135deg, rgb(120 53 15 / 0.85), rgb(245 158 11 / 0.45))",
    *   },
-   *   background: { src: "/images/eggs/sint-maarten.webp" }, // plus tone and credit
+   *   background: { src: "/images/eggs/sint-maarten.webp" }, // plus tone, accent and credit
    * },
    */
   Sinterklaas: {
@@ -203,6 +208,8 @@ export const eggs: Record<EggId, Egg> = {
     },
     background: {
       src: "/images/eggs/sinterklaas.webp",
+      tone: "light",
+      accent: "#a46941",
       author: "Wouter Supardi Salari",
       link: "https://unsplash.com/photos/a-group-of-rocks-on-a-surface-5vQkYmL4qwc",
     },
@@ -218,6 +225,7 @@ export const eggs: Record<EggId, Egg> = {
     background: {
       src: "/images/eggs/christmas.webp",
       tone: "dark",
+      accent: "#864800",
       author: "visualsbying",
       link: "https://unsplash.com/photos/close-up-of-a-decorated-christmas-tree-with-lights-yV_8eB2Jz9s",
     },
@@ -233,6 +241,7 @@ export const eggs: Record<EggId, Egg> = {
     background: {
       src: "/images/eggs/oud-en-nieuw.webp",
       tone: "dark",
+      accent: "#7a2d00",
       author: "Bern Fresen",
       link: "https://unsplash.com/photos/brown-and-white-round-ceramic-bowl-on-brown-wooden-table-qAWrzGCDpzM",
     },

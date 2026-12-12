@@ -53,7 +53,7 @@ A saved location skips step 1.
 
 ![Where your data lives](architecture/storage.svg)
 
-Settings are split in two: `settings.backgrounds` goes to `storage.sync` so it follows you across browsers, and everything else stays in `storage.local`. `getSettings` merges the saved values over `defaultSettings` with `deepmerge`, and arrays from storage replace the default arrays. A new setting therefore needs a default and nothing else: existing users pick it up on their next load.
+Settings are split in two: `settings.backgrounds` goes to `storage.sync` so it follows you across browsers, and everything else stays in `storage.local`. `getSettings` merges the saved values over `defaultSettings` with `deepmerge`, and arrays from storage replace the default arrays. A new setting therefore needs a default and nothing else: existing users pick it up on their next load. Changing a default doesn't reach existing users, whose old default is saved: `migrateAccent` moved everyone to the photo accent once, whatever accent they had, with a `photoAccentMigrated` flag in `storage.local`; an accent picked after that stays.
 
 React Query caches API data, and `persistQueries.ts` saves part of that cache to `storage.local`:
 
@@ -94,7 +94,7 @@ A permission request must be made straight from the click handler: awaiting anyt
 ### 1.6 Interface
 
 - **Components**: [Base UI](https://base-ui.com/) with Phosphor icons. `components/ui` holds the shared primitives. Don't add Radix or Heroicons.
-- **Styling**: Tailwind v4, with the font Figtree. Light and dark themes switch on `data-theme`, and the accent colour on `data-accent` (sky is the default). Both are saved in `localStorage` (`uptab.theme`, `uptab.accent`) so they apply before React runs.
+- **Styling**: Tailwind v4, with the font Figtree. Light and dark themes switch on `data-theme`, and the accent colour on `data-accent`. Both are saved in `localStorage` (`uptab.theme`, `uptab.accent`) so they apply before React runs. The default accent, `photo`, takes the current photo's colour: `photoAccentVars` (ported from UpTab Web, in `services/photoAccent`) works out the sky ramp, and in the dark theme greys leant to the photo's hue, and `applyAccent` writes them inline on `:root` for the current theme, again whenever `data-theme` changes. The last photo's colour is kept in `localStorage` (`uptab.photoAccent`) for the next tab. Without a colour, and in the popup, it is Blue (sky).
 - **Strings**: hard-coded English; there is no i18n layer.
 - **Errors**: there are no React error boundaries. Errors are reported to GlitchTip only when the user has opted in.
 
@@ -124,12 +124,12 @@ The photos and their credits live in the website repo (`assets/backgrounds/` and
 In the extension, `services/backgrounds` does the rest:
 
 - `getCatalogue` fetches the catalogue with a 5 second timeout and saves the raw JSON, which it falls back to when offline.
-- `parseCatalogue` accepts only `version: 1` and ignores fields it doesn't know. An image's optional `tone` (`"light"` or `"dark"`) says what text it takes: dark text on light photos, white on dark ones. Anything else, or no tone, counts as `"light"`.
+- `parseCatalogue` accepts only `version: 1` and ignores fields it doesn't know. An image's optional `tone` (`"light"` or `"dark"`) says what text it takes: dark text on light photos, white on dark ones. Anything else, or no tone, counts as `"light"`. Its optional `accent` (`"#rrggbb"`) is the photo's most striking colour, for the photo accent; `null`, missing or malformed means none.
 - A theme's optional `blurb` is shown under its name in the picker.
 - New themes are announced. `settings.backgrounds.knownThemes` (synced) records the themes there were on the first run, or the update that added it. A theme the catalogue adds later is switched on, also next to themes the user picked, and marked "New" on the Backgrounds button and in the picker until the picker is opened (with confetti).
 - `pickDailyImage` shuffles the images deterministically by date, so every device picks the same photo, and the pick is synced.
 - `pickRendition` takes the smallest size that covers `screen.width × devicePixelRatio`.
-- Photos you add yourself are stored in IndexedDB as theme `local` and merged in by `withLocalPhotos`. Their tone is measured when it's added, on the part behind the clock and weather, like UpTab Web does for the catalogue (`measureTone`); photos added before that take dark text.
+- Photos you add yourself are stored in IndexedDB as theme `local` and merged in by `withLocalPhotos`. Their tone is measured when it's added, on the part behind the clock and weather, like UpTab Web does for the catalogue (`measureTone`); photos added before that take dark text. Their accent colour is picked then too (`pickAccent`, as the catalogue build does); older ones have none.
 - A bundled fallback photo (`public/images/fallback-background.webp`) covers a failed catalogue.
 
 ### 2.2 The contract between the two

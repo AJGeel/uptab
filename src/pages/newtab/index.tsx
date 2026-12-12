@@ -8,8 +8,9 @@ import { restoreAccent } from "@/src/services/settings/accents";
 import { restoreTheme } from "@/src/services/settings/theme";
 
 initSentry();
-restoreAccent();
+// The theme first: the photo's colours are made for it.
 restoreTheme();
+restoreAccent({ withPhoto: true });
 
 function init() {
   const rootContainer = document.querySelector("#__root");

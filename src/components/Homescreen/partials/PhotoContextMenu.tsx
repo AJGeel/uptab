@@ -28,11 +28,12 @@ import ContextMenu, {
 
 const THEME_OPTIONS = THEMES.map(({ id, label }) => ({ value: id, label }));
 
-const SWATCHES = ACCENTS.map(({ id, label, swatch, checkColor }) => ({
+const SWATCHES = ACCENTS.map(({ id, label, swatch, checkColor, icon }) => ({
   value: id,
   label,
   color: swatch,
   checkColor,
+  icon,
 }));
 
 /** What can be shown on the homescreen, in the order it shows. */

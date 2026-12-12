@@ -18,10 +18,18 @@ export const useAddToShortlinks = () => {
     },
   });
 
-  return async ({ title, url }: { title: string; url: string }) => {
+  return async ({
+    title,
+    url,
+    icon,
+  }: {
+    title: string;
+    url: string;
+    icon?: string;
+  }) => {
     const id = crypto.randomUUID();
 
-    await addMutation.mutateAsync({ id, url, title, subtitle: "" });
+    await addMutation.mutateAsync({ id, url, title, subtitle: "", icon });
     shortlinkToast("Added to shortlinks", (list) => withoutLink(list, id));
   };
 };

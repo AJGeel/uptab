@@ -23,6 +23,7 @@ const FALLBACK_IMAGE: BackgroundImage = {
   link: "https://unsplash.com/photos/body-of-water-beside-green-trees-and-wind-mills-x2XDMf-rirc",
   color: "#d8e8f8",
   tone: "light",
+  accent: null,
   sources: [{ width: 1920, url: "/images/fallback-background.webp" }],
   thumbnail: null,
 };
@@ -108,6 +109,7 @@ export const useRandomBackground = () => {
       tone: activeBg.tone,
       theme: activeBg.theme,
       color: activeBg.color,
+      accent: activeBg.accent,
     },
     onError,
     browse,

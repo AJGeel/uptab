@@ -9,6 +9,10 @@ const isObject = (value: unknown): value is Unknown =>
 
 const isString = (value: unknown): value is string => typeof value === "string";
 
+/** A colour as "#rrggbb", the only form the photo accent takes. */
+export const isHex = (value: unknown): value is string =>
+  isString(value) && /^#[0-9a-f]{6}$/i.test(value);
+
 type Rendition = { width: number; url: string };
 
 const isRendition = (value: unknown): value is Rendition =>
@@ -48,6 +52,8 @@ const parseImage = (raw: unknown): BackgroundImage | undefined => {
     color: isString(raw.color) ? raw.color : "#000000",
     // Older catalogues have no tone: their photos were all treated as light.
     tone: raw.tone === "dark" ? "dark" : "light",
+    // Null for a monochrome photo, and in catalogues from before accents.
+    accent: isHex(raw.accent) ? raw.accent : null,
     sources,
     thumbnail: isRendition(raw.thumbnail)
       ? { width: raw.thumbnail.width, url: raw.thumbnail.url }
