@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { isBrowserShortcut } from "@/src/hooks/isBrowserShortcut";
 import { useEggStore } from "@/src/hooks/stores/useEggStore";
 import { isEditableElement } from "@/src/hooks/useKeyPress";
 import { hotkeyDescriptions, hotkeys } from "@/src/services/hotkeys/hotkeys";
@@ -39,10 +40,9 @@ export const ActiveHotkeyIndicator = () => {
             : hotkeys.undo
           : event.key;
 
-      if (
-        (key === hotkeys.undo || key === hotkeys.redo) &&
-        !(event.metaKey || event.ctrlKey)
-      ) {
+      const isUndo = key === hotkeys.undo || key === hotkeys.redo;
+
+      if (isUndo !== isBrowserShortcut(event)) {
         return;
       }
 

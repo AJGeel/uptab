@@ -1,6 +1,7 @@
 /* eslint-disable no-console */
 import { useCallback, useEffect } from "react";
 
+import { isBrowserShortcut } from "./isBrowserShortcut";
 import { Hotkeys } from "../services/hotkeys/types";
 
 const DEBUG_ENABLED = false;
@@ -29,7 +30,7 @@ const useKeyPress = (
         console.info(event);
       }
 
-      if (isEditableElement(event.target)) {
+      if (isEditableElement(event.target) || isBrowserShortcut(event)) {
         return;
       }
 
