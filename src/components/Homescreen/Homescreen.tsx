@@ -48,7 +48,7 @@ const Homescreen = () => {
   const openSettingsSection = useModalStore(
     (state) => state.openSettingsSection,
   );
-  // An easter egg takes over the photo, and its credit.
+  // An easter egg takes over the photo: its credit, tone and colour.
   const bg = egg ? eggs[egg].background : activeBg;
   // Unknown until the photo is picked: the widget waits, so its colours don't switch.
   const { textColor } = usePhotoTone(bg?.tone);
@@ -123,8 +123,7 @@ const Homescreen = () => {
       browse(-1);
     }
   });
-  // An easter egg's photo has no colour: Blue.
-  useAccent({ colour: egg ? null : activeBg?.accent });
+  useAccent({ colour: bg?.accent, isTemporary: !!egg });
   useTheme();
   useRecordKnownThemes();
 

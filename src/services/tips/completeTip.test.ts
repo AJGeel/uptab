@@ -31,7 +31,7 @@ describe("completeTip", () => {
 });
 
 describe("tipsDoneBy", () => {
-  it("counts the dark theme and the photo accent", () => {
+  it("counts the dark theme and an accent of your own", () => {
     expect(
       tipsDoneBy([
         { group: "appearance", key: "theme", from: "light", to: "dark" },
@@ -39,9 +39,15 @@ describe("tipsDoneBy", () => {
     ).toEqual(["themes"]);
     expect(
       tipsDoneBy([
-        { group: "appearance", key: "accent", from: "sky", to: "photo" },
+        { group: "appearance", key: "accent", from: "photo", to: "rose" },
       ]),
     ).toEqual(["themes"]);
+    // The photo's colour is the default: going back to it isn't trying one.
+    expect(
+      tipsDoneBy([
+        { group: "appearance", key: "accent", from: "sky", to: "photo" },
+      ]),
+    ).toEqual([]);
     expect(
       tipsDoneBy([
         { group: "appearance", key: "theme", from: "dark", to: "light" },
