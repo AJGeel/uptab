@@ -112,7 +112,11 @@ const Bookmarks = ({ displayMode = "NewTab" }: BookmarksProps) => {
     bookmark: BookmarksApi.BookmarkTreeNode,
   ) => {
     if (bookmark.url) {
-      await addToShortlinks({ title: bookmark.title, url: bookmark.url });
+      await addToShortlinks({
+        title: bookmark.title,
+        url: bookmark.url,
+        icon: icons?.[bookmark.id],
+      });
     }
   };
 
