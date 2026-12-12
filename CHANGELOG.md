@@ -16,6 +16,8 @@ UpTab adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### 🐛 Fixed
 
 - <kbd>⌘</kbd> <kbd>L</kbd> goes to the address bar again, without opening Look & feel.
+- Shortlinks accept local addresses, like `localhost:3000` or `my-nas.local:8080`.
+- A bookmark added to your shortlinks keeps its custom icon.
 
 ## [V2.6.0] — 2026-11-30
 
